@@ -1,11 +1,11 @@
 :root {
-  --violet: #694cf5;
-  --dark: #20223c;
-  --quiet: #74798f;
-  --border: #e9e9f2;
+  --sky: #0277ad;
+  --dark: #162e43;
+  --quiet: #63788a;
+  --border: #e0edf5;
   --aside: 222px;
   --gap: 24px;
-  --bg: #f7f8fc;
+  --bg: #f4faff;
   font-family: Inter, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   color: var(--dark);
   background: var(--bg);
@@ -48,14 +48,14 @@ button {
 }
 button:hover,
 a:hover {
-  color: var(--violet);
+  color: var(--sky);
 }
 :focus-visible {
-  outline: 3px solid #a896ff;
+  outline: 3px solid #57bdf3;
   outline-offset: 2px;
 }
 a {
-  color: var(--violet);
+  color: var(--sky);
   text-decoration: none;
 }
 .lucide {
@@ -93,8 +93,8 @@ aside {
   width: 38px;
 }
 .brand small {
-  color: var(--violet);
-  background: #efebff;
+  color: var(--sky);
+  background: #e0f4ff;
   border-radius: 6px;
   font-size: 12px;
   padding: 3px 6px;
@@ -118,12 +118,12 @@ aside {
 .iconBtn:hover,
 .search:hover,
 .category:hover {
-  background: #f6f5fe;
-  color: var(--violet);
+  background: #eff9ff;
+  color: var(--sky);
 }
 .nav.chosen {
-  background: #efecff;
-  color: #6244ed;
+  background: #dff3ff;
+  color: #036fa6;
   font-weight: 600;
 }
 .nav.chosen svg {
@@ -209,7 +209,7 @@ header > .iconBtn:first-child {
 }
 .search {
   margin-left: auto;
-  background: #f7f8fc;
+  background: #f4faff;
   border: 1px solid #eeeef5;
   height: 39px;
   width: clamp(220px, 24vw, 334px);
@@ -248,14 +248,14 @@ kbd {
   font-weight: 550;
 }
 .primary {
-  background: var(--violet);
-  box-shadow: 0 3px 6px #5d48db15;
+  background: var(--sky);
+  box-shadow: 0 3px 6px #0284c715;
   color: white;
 }
 .primary:hover {
-  background: #563adb;
+  background: #03628e;
   color: #fff;
-  box-shadow: 0 4px 10px #624cef2e;
+  box-shadow: 0 4px 10px #008dd42e;
 }
 .outline {
   background: white;
@@ -271,7 +271,7 @@ kbd {
   isolation: isolate;
   overflow: hidden;
   border-radius: 18px;
-  background: #ebe9ff;
+  background: #d9f2ff;
   padding: 26px 34px;
   height: 210px;
   margin-bottom: var(--gap);
@@ -295,10 +295,10 @@ kbd {
   z-index: -1;
   background: linear-gradient(
     92deg,
-    #edeaff 2%,
-    #eae7ff 23%,
-    #ece8ffef 31%,
-    #ece8ff99 41%,
+    #dff5ff 2%,
+    #d9f2ff 23%,
+    #d8f2ffef 31%,
+    #d8f2ff99 41%,
     transparent 60%
   );
 }
@@ -311,7 +311,7 @@ h2 {
 h2 svg.lucide {
   width: 21px;
   height: 21px;
-  color: var(--violet);
+  color: var(--sky);
   stroke-width: 2.1;
 }
 .banner h2 {
@@ -319,15 +319,15 @@ h2 svg.lucide {
   letter-spacing: 0.5px;
   line-height: 1.35;
   margin: 11px 0 7px;
-  color: #24203e;
+  color: #123450;
 }
 .banner p {
   font-size: 15px;
-  color: #5b5c79;
+  color: #355a72;
   margin-bottom: 22px;
 }
 .banner strong {
-  color: #6242df;
+  color: #006fa6;
 }
 .date,
 .meta,
@@ -342,7 +342,7 @@ h2 svg.lucide {
 .date {
   gap: 7px;
   font-size: 13px;
-  color: #68658a;
+  color: #486a80;
   font-weight: 500;
 }
 .date svg,
@@ -405,14 +405,14 @@ h2 svg.lucide {
 }
 .libraryScopes button[aria-pressed="true"] {
   background: white;
-  color: var(--violet);
+  color: var(--sky);
   font-weight: 600;
   box-shadow: 0 1px 4px #32235e18;
 }
 .libraryScopes span {
   padding: 1px 6px;
   border-radius: 8px;
-  background: #efecff;
+  background: #dff3ff;
   font-size: 12px;
 }
 .small,
@@ -422,7 +422,7 @@ h2 svg.lucide {
   gap: 6px;
 }
 .plain {
-  color: var(--violet);
+  color: var(--sky);
 }
 .filters {
   gap: 9px;
@@ -438,9 +438,9 @@ h2 svg.lucide {
 }
 .filters button.on,
 .filters button:hover {
-  background: #ece9ff;
-  color: #5f42e9;
-  border-color: #e4dfff;
+  background: #def3ff;
+  color: #0277ad;
+  border-color: #c9eeff;
   font-weight: 550;
 }
 .stack {
@@ -459,8 +459,8 @@ h2 svg.lucide {
     border-color 0.2s;
 }
 .article:hover {
-  border-color: #d7d0ff;
-  box-shadow: 0 4px 12px #5d41bd09;
+  border-color: #a6def9;
+  box-shadow: 0 4px 12px #036fab09;
 }
 .article canvas {
   width: clamp(100px, 9vw, 143px);
@@ -501,7 +501,7 @@ h2 svg.lucide {
 }
 .saved,
 .saved:hover {
-  color: var(--violet);
+  color: var(--sky);
 }
 .saved svg {
   fill: currentColor;
@@ -533,15 +533,7 @@ h2 svg.lucide {
   font-size: 12px;
   font-weight: 550;
   background: color-mix(in srgb, var(--tag) 11%, white);
-  color: color-mix(in srgb, var(--tag) 82%, #28204b);
-}
-.match {
-  color: #6f50ea;
-  font-weight: 550;
-}
-.meta .match svg {
-  width: 14px;
-  height: 14px;
+  color: color-mix(in srgb, var(--tag) 82%, #163852);
 }
 .rail {
   display: grid;
@@ -589,7 +581,7 @@ h2 svg.lucide {
 }
 .date-modes button[aria-pressed="true"] {
   background: white;
-  color: var(--violet);
+  color: var(--sky);
   box-shadow: 0 1px 4px #27204f15;
   font-weight: 600;
 }
@@ -617,18 +609,18 @@ h2 svg.lucide {
 }
 .week-days button[aria-current],
 .week-days button[aria-current] strong {
-  color: var(--violet);
+  color: var(--sky);
 }
 .week-days button[aria-current],
 .week-days button:hover,
 .date-step button:hover,
 .date-modes button:hover {
-  background: #f2efff;
-  color: var(--violet);
+  background: #eaf8ff;
+  color: var(--sky);
 }
 .week-days button[aria-pressed="true"],
 .week-days button[aria-pressed="true"] strong {
-  background: var(--violet);
+  background: var(--sky);
   color: white;
 }
 .plan-empty {
@@ -692,12 +684,12 @@ h2 svg.lucide {
   flex: none;
 }
 .tick:hover {
-  border-color: var(--violet);
+  border-color: var(--sky);
 }
 .done .tick {
   color: white;
-  border-color: #8871fa;
-  background: #8871fa;
+  border-color: #239edb;
+  background: #239edb;
 }
 .tick svg {
   width: 14px;
@@ -756,9 +748,9 @@ h2 svg.lucide {
   width: 100%;
   margin-top: 8px;
   padding: 12px;
-  background: #f4f2ff;
+  background: #edf8ff;
   border-radius: 12px;
-  color: var(--violet);
+  color: var(--sky);
   font-size: 14px;
   text-align: left;
 }
@@ -770,7 +762,7 @@ h2 svg.lucide {
   color: var(--dark);
 }
 button.task-link:hover {
-  background: #ebe7ff;
+  background: #d9f2ff;
 }
 .task-detail .danger {
   margin-right: auto;
@@ -825,18 +817,18 @@ button.task-link:hover {
   height: 7px;
   width: 100%;
   border-radius: 8px;
-  background: #efedfb;
+  background: #eaf6fc;
   overflow: hidden;
   margin-bottom: 10px;
 }
 .progress div {
   height: 100%;
-  background: linear-gradient(90deg, #8264fa, #a18aff);
+  background: linear-gradient(90deg, #109cda, #63cdfa);
   border-radius: inherit;
 }
 .badge {
-  background: #efecff;
-  color: #674bea;
+  background: #dff3ff;
+  color: #0177ad;
   font-size: 13px;
 }
 .more {
@@ -855,19 +847,46 @@ button.task-link:hover {
 .cell {
   aspect-ratio: 1;
   border-radius: 3px;
-  background: #efeff7;
+  background: #eaf2f8;
 }
 .l1 {
-  background: #ded7ff;
+  background: #c8edff;
 }
 .l2 {
-  background: #bcaeff;
+  background: #87d7fc;
 }
 .l3 {
-  background: #9179fa;
+  background: #39b7f0;
 }
 .l4 {
-  background: #6749e7;
+  background: #0581bf;
+}
+.heat button {
+  padding: 0;
+  min-width: 0;
+}
+.heat button:is(:hover, [aria-pressed="true"]) {
+  outline: 2px solid var(--sky);
+  outline-offset: 1px;
+}
+.upload-day {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  max-height: 210px;
+  overflow: auto;
+}
+.upload-day button {
+  color: var(--sky);
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.upload-day button:hover {
+  text-decoration: underline;
 }
 .legend {
   display: flex;
@@ -895,7 +914,7 @@ button.task-link:hover {
 .empty svg {
   width: 32px;
   height: 32px;
-  color: #a097ce;
+  color: #6b9ab6;
   display: block;
   margin: 0 auto 8px;
 }
@@ -980,19 +999,19 @@ label textarea,
   margin-top: 7px;
 }
 .note {
-  background: #f4f2ff;
+  background: #edf8ff;
   border-radius: 12px;
   padding: 15px;
   margin-top: 17px;
   font-size: 15px;
-  color: #534489;
+  color: #20567a;
 }
 .note b {
   display: flex;
   gap: 7px;
   align-items: center;
   margin-bottom: 6px;
-  color: #684ae6;
+  color: #0076ab;
 }
 .danger {
   color: #ca3e4d;
@@ -1110,8 +1129,8 @@ label textarea,
   .banner:before {
     background: linear-gradient(
       90deg,
-      #eae7ff 25%,
-      #ece8ffe8 35%,
+      #d9f2ff 25%,
+      #d8f2ffe8 35%,
       transparent 63%
     );
   }
@@ -1185,8 +1204,8 @@ label textarea,
   .banner:before {
     background: linear-gradient(
       90deg,
-      #edeaff 0%,
-      #ece8ffed 29%,
+      #dff5ff 0%,
+      #d8f2ffed 29%,
       transparent 68%
     );
   }
@@ -1229,9 +1248,6 @@ label textarea,
   .article .meta {
     gap: 6px;
   }
-  .meta .match svg {
-    display: none;
-  }
   .meta svg {
     width: 13px;
     height: 13px;
@@ -1249,9 +1265,9 @@ label textarea,
   .banner:before {
     background: linear-gradient(
       90deg,
-      #edeaff 1%,
-      #ece8ffed 31%,
-      #ece8ffbf 45%,
+      #dff5ff 1%,
+      #d8f2ffed 31%,
+      #d8f2ffbf 45%,
       transparent 74%
     );
   }
@@ -1318,9 +1334,6 @@ label textarea,
   }
   .filters button {
     padding: 6px 7px;
-  }
-  .article .meta .match {
-    font-size: 11px;
   }
   .article .meta span {
     gap: 2px;
@@ -1403,14 +1416,14 @@ button:disabled {
 }
 .fileInput input {
   font-size: 14px;
-  background: #f8f7ff;
+  background: #f4fbff;
 }
 h3 {
   overflow-wrap: anywhere;
 }
 .fileInput input::file-selector-button {
-  color: #6448e6;
-  background: #ece9ff;
+  color: #0374a8;
+  background: #def3ff;
   border: none;
   border-radius: 6px;
   padding: 6px 12px;
@@ -1429,14 +1442,14 @@ h3 {
   font-size: 13px;
 }
 .counts button + button {
-  border-left: 1px solid #eeedf6;
+  border-left: 1px solid #e3f0f8;
 }
 .counts b {
   font-size: 21px;
-  color: var(--violet);
+  color: var(--sky);
 }
 .counts button:hover span {
-  color: var(--violet);
+  color: var(--sky);
 }
 .welcome .empty h3 {
   margin: 10px auto 0;

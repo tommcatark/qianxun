@@ -103,9 +103,9 @@
   color: #636b86;
 }
 .iconChoices button:is(:hover, [aria-pressed="true"]) {
-  color: var(--violet);
-  background: #f2efff;
-  border-color: var(--violet);
+  color: var(--sky);
+  background: #eaf8ff;
+  border-color: var(--sky);
 }
 .colorChoices button,
 .colorChoices input {
@@ -121,7 +121,7 @@
   overflow: hidden;
 }
 .colorChoices button[aria-pressed="true"] {
-  outline: 2px solid #d2ceef;
+  outline: 2px solid #b7dff5;
   outline-offset: 2px;
 }
 .primary.deleteTopic {

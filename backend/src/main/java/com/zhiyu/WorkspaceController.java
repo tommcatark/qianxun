@@ -16,6 +16,14 @@ class WorkspaceController {
     @GetMapping("/workspace/overview")
     Overview overview() { return service.overview(); }
 
+    @GetMapping("/workspace/uploads")
+    UploadHistory uploads() { return service.uploads(); }
+
+    @GetMapping("/workspace/uploads/{day}")
+    java.util.List<Link> uploadsOn(@PathVariable java.time.LocalDate day) {
+        return service.uploadsOn(day);
+    }
+
     @GetMapping("/documents")
     DocumentPage documents(@RequestParam(defaultValue="1") int page,
                            @RequestParam(defaultValue="12") int size,
@@ -34,6 +42,14 @@ class WorkspaceController {
 
     @PutMapping("/documents/{id}")
     Document editDoc(@PathVariable long id,@RequestBody Material input) { return service.save(id,input); }
+
+    @PutMapping("/documents/{id}/mastery")
+    Mastery mastery(@PathVariable long id,@RequestBody com.fasterxml.jackson.databind.JsonNode input) {
+        var value=input.path("mastery");
+        if(!value.isIntegralNumber() || !value.canConvertToInt())
+            throw new IllegalArgumentException("请选择有效的掌握程度");
+        return service.mastery(id,value.intValue());
+    }
 
     @PutMapping("/documents/{id}/bookmark")
     void bookmark(@PathVariable long id,@RequestBody Mark input) {

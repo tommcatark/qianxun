@@ -3,13 +3,13 @@ body:has(.reader[open]) {
 }
 dialog.reader {
   --paper: #fff;
-  --panel: #f8f9fd;
+  --panel: #f4faff;
   --ink: #22253b;
   --text: #34384b;
   --secondary: #686e86;
   --rule: #e8e9f1;
-  --accent: #6646e9;
-  --tint: #eeebff;
+  --accent: #0574a9;
+  --tint: #dff3ff;
   position: fixed;
   inset: 0;
   margin: 0;
@@ -43,8 +43,8 @@ dialog.reader {
   --text: #d4d6e2;
   --secondary: #acb1cb;
   --rule: #35384c;
-  --accent: #b6a8ff;
-  --tint: #383355;
+  --accent: #71d2ff;
+  --tint: #193e56;
   color-scheme: dark;
 }
 .reader button {
@@ -108,13 +108,13 @@ dialog.reader {
   margin: 0 7px;
 }
 .read-toolbar .primary {
-  background: #694cf5;
+  background: #0277ad;
   color: white;
   padding: 0 15px;
   margin-left: 6px;
 }
 .read-toolbar .primary:hover {
-  background: #563adb;
+  background: #03628e;
   color: white;
 }
 .read-spacer {
@@ -427,7 +427,7 @@ dialog.reader {
   padding: 18px 12px 8px;
 }
 .read-notes {
-  width: clamp(300px, 26vw, 400px);
+  width: clamp(380px, 33vw, 580px);
   padding: 30px 22px 22px;
   border: 0;
   border-left: 1px solid var(--rule);
@@ -437,12 +437,45 @@ dialog.reader {
   padding: 0;
   margin: 0;
 }
+.read-notes .note-mode {
+  margin-left: auto;
+  font-size: 14px;
+  color: var(--accent);
+}
+.read-notes .read-side-head .iconBtn {
+  margin-left: 0;
+}
+.read-notes .markup-tools {
+  margin: 0;
+}
+.read-notes .markup-tools button {
+  color: var(--secondary);
+}
+.read-notes .markup-tools button:hover,
+.read-notes .markup-tools select {
+  background: var(--tint);
+  color: var(--accent);
+}
+.read-notes .markup-tools option {
+  background: var(--paper);
+}
+.read-notes .note-preview {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 12px 6px 20px 0;
+  font-size: var(--read-size);
+}
 .read-notes textarea {
+  min-height: 100px;
   background: var(--paper);
   color: var(--text);
   border-color: var(--rule);
-  font-size: 16px;
-  line-height: 1.9;
+  font-size: var(--read-size);
+  line-height: var(--read-spacing);
   flex: 1;
   resize: none;
   padding: 16px;

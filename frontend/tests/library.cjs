@@ -29,7 +29,7 @@ test("首页统计按笔记、复习卡筛选知识库", async (t) => {
       noteVersion: 0,
       saved: id === 3,
       min: 10 - id,
-      score: 80,
+      mastery: 50,
       body: "## 第一节\n正文内容\n## 第二节\n补充内容",
       desc: "资料摘要",
     })),
@@ -45,6 +45,7 @@ test("首页统计按笔记、复习卡筛选知识库", async (t) => {
     if (url === "/api/chat/sessions") return route.fulfill({ json: [] });
     if (url === "/api/chat/capabilities")
       return route.fulfill({ json: { enabled: false } });
+    if (url === "/api/workspace/uploads") return route.fulfill({json:{today:"2026-12-01",days:[]}});
     if (url === "/api/workspace/overview") {
       const { docs, ...rest } = db;
       const stats = [0, 7].map((cat) => {
@@ -117,6 +118,9 @@ test("首页统计按笔记、复习卡筛选知识库", async (t) => {
   };
   await page.goto("http://127.0.0.1/");
   await page.locator(".counts").waitFor();
+  assert.equal(await page.title(), "千寻 · AI 学习助手");
+  assert.equal(await page.locator(".brand").innerText().then(t=>t.replace(/\s/g,"")), "千寻AI");
+  await page.screenshot({ path: "test-results/qianxun-home.png" });
   await click("AI 问答");
   await page.locator(".ai-range select").first().selectOption("GENERAL");
   await page.fill("#question", "如何学习 Java？");
@@ -138,11 +142,12 @@ test("首页统计按笔记、复习卡筛选知识库", async (t) => {
   await page.locator(".filters").getByText("主题一").click();
   await expectDocs(1);
   await click(titles[0]);
-  await page.locator("#notes").waitFor();
+  await page.locator(".note-preview").waitFor();
   assert.equal(await page.inputValue("#notes"), "学习记录");
   await click("学习笔记");
   await page.locator(".read-toc").waitFor();
   await click("学习笔记");
+  await click("编辑笔记");
   await page.fill("#notes", "");
   await page.getByText("已保存到数据库", { exact: true }).waitFor();
   await click("返回");
@@ -174,10 +179,10 @@ test("首页统计按笔记、复习卡筛选知识库", async (t) => {
   await click("有笔记");
   await expectDocs(3);
   await click(titles[2]);
-  await page.locator("#notes").waitFor();
+  await page.locator(".note-preview").waitFor();
   assert.equal(await page.inputValue("#notes"), "第二篇笔记");
   await page.keyboard.press("Escape");
-  await page.locator("#notes").waitFor({ state: "hidden" });
+  await page.locator(".read-notes").waitFor({ state: "hidden" });
   await click("返回");
   await click("有复习卡");
   await expectDocs(2, 3);
@@ -278,6 +283,7 @@ test("按计划日期切换、跨年、新建和改期", async (t) => {
   await page.route("**/*", (route) => {
     const req = route.request(),
       url = new URL(req.url()).pathname;
+    if (url === "/api/workspace/uploads") return route.fulfill({json:{today:"2026-12-01",days:[]}});
     if (url === "/api/workspace/overview")
       return route.fulfill({
         json: {

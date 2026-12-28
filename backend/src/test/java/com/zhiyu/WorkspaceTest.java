@@ -42,6 +42,95 @@ class WorkspaceTest {
         return service.save(null,new Material("Java 线程池","线程池的任务队列","",-1));
     }
 
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
+    @Autowired java.time.Clock clock;
+
+    @Test void uploadHistoryUsesCreationDayAndIgnoresTaskAndEditActivity() throws Exception {
+        var today=LocalDate.now(clock);
+        var midnight=today.atStartOfDay(clock.getZone()).toInstant().atOffset(java.time.ZoneOffset.UTC);
+        var first=create();
+        var second=service.save(null,new Material("第二篇","正文","",-1));
+        var third=service.save(null,new Material("第三篇","正文","",-1));
+        var oldest=service.save(null,new Material("历史","旧资料","",-1));
+        String sql="update zhiyu.document set created_at=? where id=?";
+        jdbc.update(sql,midnight.minusSeconds(1),first.id());
+        jdbc.update(sql,midnight,second.id());
+        jdbc.update(sql,midnight.plusSeconds(1),third.id());
+        jdbc.update(sql,midnight.minusDays(118),oldest.id());
+        service.save(first.id(),new Material("修改标题","新正文","",-1));
+        var task=service.savePlan(null,new Plan("学习",first.id(),today,20,null));
+        service.complete(task.id(),true);
+        assertEquals(List.of(new UploadDay(today.minusDays(118),1),
+                new UploadDay(today.minusDays(1),1),new UploadDay(today,2)),service.uploads().days());
+        assertEquals(List.of(new Link(first.id(),"修改标题")),service.uploadsOn(today.minusDays(1)));
+        jdbc.update(sql,midnight.minusDays(119),oldest.id());
+        service.deleteDoc(third.id());
+        mvc.perform(get("/api/workspace/uploads")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.days.length()").value(2)).andExpect(jsonPath("$.days[1].count").value(1));
+        mvc.perform(get("/api/workspace/uploads/"+today)).andExpect(status().isOk())
+            .andExpect(jsonPath("$[0].id").value(second.id()));
+    }
+
+    @Test void pendingDocumentsFollowMasteryWithoutCreatingCards() {
+        var d=create();
+        for (int value:List.of(0,25,50,75,100,75)) {
+            service.mastery(d.id(),value);
+            var pending=service.documents(1,12,d.cat(),"pending","newest","线程池");
+            assertEquals(value==100 ? 0 : 1,pending.total());
+            assertEquals(pending.total(),service.overview().pendingDocuments());
+            assertTrue(service.overview().reviews().isEmpty());
+        }
+        assertEquals(0,service.documents(1,12,-1,"pending","newest","不存在").total());
+    }
+
+    @Test void masteryIsIndependentOfTopicScoreAndSurvivesEdits() throws Exception {
+        var d=create();
+        assertEquals(0,d.mastery());
+        String path="/api/documents/"+d.id()+"/mastery";
+        for(int value:List.of(0,25,50,75,100)){
+            mvc.perform(put(path).contentType("application/json").content("{\"mastery\":"+value+"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.mastery").value(value));
+            assertEquals(value,service.document(d.id()).mastery());
+            assertEquals(value,service.documents(1,12,-1,"all","newest","").items().get(0).mastery());
+        }
+        assertEquals(d.score(),service.document(d.id()).score());
+        var edited=service.save(d.id(),new Material("另一个标题","修改正文","",4));
+        assertEquals(100,edited.mastery());
+        for(String invalid:List.of("null","-25","12","25.1","125")){
+            mvc.perform(put(path).contentType("application/json").content("{\"mastery\":"+invalid+"}"))
+                .andExpect(status().isBadRequest());
+        }
+        assertEquals(100,service.snapshot().docs().get(0).mastery());
+        mvc.perform(put("/api/documents/999999/mastery").contentType("application/json").content("{\"mastery\":25}"))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test void linkedRatingsAdjustMasteryOnlyOnceWithinBounds() {
+        long id=create().id();
+        var first=card(id,"初次复习");
+        assertEquals(0,service.document(id).mastery());
+        reviews.act(first.id(),action(first,"HINT"));
+        assertEquals(25,service.document(id).mastery());
+        service.mastery(id,50);
+        var second=card(id,"第二张卡");
+        var pass=action(second,"PASS");
+        reviews.act(second.id(),pass);
+        reviews.act(second.id(),pass);
+        assertEquals(75,service.document(id).mastery());
+        for(var grade:List.of("HINT","MISS","PASS","PASS","PASS","MISS","MISS","MISS","MISS")){
+            int before=service.document(id).mastery();
+            var c=card(id,"复习"+UUID.randomUUID());
+            reviews.act(c.id(),action(c,grade));
+            int expected=grade.equals("MISS")?Math.max(25,before-25):grade.equals("PASS")?Math.min(100,before+25):before;
+            assertEquals(expected,service.document(id).mastery());
+        }
+        var other=card(null,"无关联");
+        reviews.act(other.id(),action(other,"PASS"));
+        var archived=card(id,"仅归档");
+        reviews.act(archived.id(),action(archived,"ARCHIVE"));
+        assertEquals(25,service.document(id).mastery());
+    }
+
     @Test void newWorkspaceContainsOnlyPreferences() {
         var w=service.snapshot();
         assertEquals(4,w.profile().topics().size());

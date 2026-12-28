@@ -1,7 +1,14 @@
 export const MAX_BODY_LENGTH = 35_000;
 
 // Formatting is stored as plain text so it survives export and re-editing.
-export function formatSelection(text, start, end, type, language = "") {
+export function formatSelection(
+  text,
+  start,
+  end,
+  type,
+  language = "",
+  limit = MAX_BODY_LENGTH,
+) {
   let value = text.slice(start, end);
   let prefix = "",
     suffix = "";
@@ -54,8 +61,8 @@ export function formatSelection(text, start, end, type, language = "") {
     }
   }
   const body = text.slice(0, start) + prefix + value + suffix + text.slice(end);
-  if (body.length > MAX_BODY_LENGTH)
-    return { error: "添加标记后超过 " + MAX_BODY_LENGTH + " 字符" };
+  if (body.length > limit)
+    return { error: "添加标记后超过 " + limit + " 字符" };
   const from = start + prefix.length;
   return { body, start: from, end: from + value.length };
 }

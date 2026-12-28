@@ -16,7 +16,7 @@ class VerifyWorkspace {
               AND j->'topics' = (SELECT jsonb_agg(jsonb_build_object('id',id,'name',name,'color',color,'icon',icon) ORDER BY id) FROM zhiyu.topic)
               AND j->'docs' = COALESCE((SELECT jsonb_agg(jsonb_build_object(
                 'id',id,'title',title,'url',coalesce(url,''),'cat',topic_id,'min',minutes,'desc',summary,
-                'body',body,'notes',notes,'noteVersion',note_version,'saved',saved,'tip',advice,'score',score)
+                'body',body,'notes',notes,'noteVersion',note_version,'saved',saved,'tip',advice,'score',score,'mastery',mastery)
                 ORDER BY id DESC) FROM zhiyu.document),'[]'::jsonb)
               AND j->'tasks' = COALESCE((SELECT jsonb_agg(jsonb_build_object('id',id,'title',title,
                 'content',content,'docTitle',(select title from zhiyu.document where id=task.document_id),

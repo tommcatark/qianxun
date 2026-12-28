@@ -28,8 +28,8 @@ dialog.largeEditor {
   --ink: #23263a;
   --text: #37394c;
   --paper: #fff;
-  --panel: #f7f8fc;
-  --accent: var(--violet);
+  --panel: #f4faff;
+  --accent: var(--sky);
   --secondary: var(--quiet);
   --rule: var(--border);
   --read-spacing: 1.9;
@@ -68,7 +68,7 @@ dialog.largeEditor {
 }
 .viewToggle {
   padding: 4px;
-  background: #f4f4fa;
+  background: #ebf6fc;
   border-radius: 12px;
   gap: 3px;
 }
@@ -80,7 +80,7 @@ dialog.largeEditor {
 .viewToggle button[aria-pressed="true"] {
   background: white;
   box-shadow: 0 1px 5px #32235e16;
-  color: var(--violet);
+  color: var(--sky);
   font-weight: 600;
 }
 textarea.draftArea,
@@ -157,8 +157,8 @@ textarea.draftArea,
 }
 .markup-tools button:hover,
 .markup-tools select {
-  background: #f4f4fb;
-  color: var(--violet);
+  background: #e9f6fc;
+  color: var(--sky);
 }
 .markup-tools svg {
   width: 15px;

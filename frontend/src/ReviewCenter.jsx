@@ -16,7 +16,8 @@ import {
   Lightbulb,
 } from "lucide-react";
 import { useApp, Tag, Empty } from "./common";
-import { Loading, useRemote } from "./Pagination";
+import { Article } from "./Dashboard";
+import { Loading, Pagination, useDocuments, useRemote } from "./Pagination";
 import { TextBlocks } from "./ReadingBlocks";
 import { parseReading } from "./reading.mjs";
 import "./review.css";
@@ -24,6 +25,7 @@ import "./review.css";
 const api = "/review-cards";
 const tabs = {
   due: "待复习",
+  pending: "待掌握资料",
   later: "计划中",
   mastered: "已掌握",
   all: "全部",
@@ -312,6 +314,35 @@ function Study({ card: c, after, back }) {
   );
 }
 
+function PendingDocuments({ query, cat }) {
+  const { db } = useApp();
+  const result = useDocuments(
+    { scope: "pending", q: query, cat: cat || -1, sort: "newest" },
+    db,
+  );
+  if (!result.data) return <Loading result={result} />;
+  if (!result.data.total)
+    return (
+      <section className="panel">
+        <Empty>{query || cat ? "没有符合条件的资料" : "暂无待掌握资料"}</Empty>
+      </section>
+    );
+  return (
+    <section className="feed" aria-label="待掌握资料">
+      <p className="muted pad">
+        新资料从 0% 开始，未评价的旧资料也会列在这里。掌握度达到 100%
+        后自动移出。
+      </p>
+      <div className="stack library">
+        {result.data.items.map((doc) => (
+          <Article key={doc.id} doc={doc} />
+        ))}
+      </div>
+      <Pagination result={result} onChange={() => window.scrollTo(0, 0)} />
+    </section>
+  );
+}
+
 export function ReviewCenter() {
   const { db, show, today, topicList, reviewDoc, setReviewDoc, scope } =
     useApp();
@@ -338,11 +369,12 @@ export function ReviewCenter() {
       setPage(1);
     }
   }, [reviewDoc]);
+  const pending = mode === "pending";
   const params = new URLSearchParams({ scope: mode, q: query, page });
   if (cat) params.set("cat", cat);
   if (date) params.set("date", date);
   if (reviewDoc) params.set("doc", reviewDoc);
-  const result = useRemote(api + "?" + params, db),
+  const result = useRemote(pending ? null : api + "?" + params, db),
     list = result.data;
   const selected = list?.items.find((x) => x.id === picked) || list?.items[0];
   const detail = useRemote(selected ? api + "/" + selected.id : null, db);
@@ -355,6 +387,11 @@ export function ReviewCenter() {
   }
   function switchMode(m) {
     reset();
+    if (m === "pending") setReviewDoc(null);
+    if (m === "pending" || pending) {
+      setQ("");
+      setQuery("");
+    }
     setMode(m);
     setDate("");
   }
@@ -379,7 +416,7 @@ export function ReviewCenter() {
       <div className="rc-head">
         <div>
           <Brain />
-          <strong>待复习 {count} 项</strong>
+          <strong>待复习知识点 {count} 项</strong>
           <span>含往日未复习的知识点</span>
         </div>
         <button
@@ -398,6 +435,7 @@ export function ReviewCenter() {
             onClick={() => switchMode(key)}
           >
             {label}
+            {key === "pending" && " " + db.pendingDocuments}
           </button>
         ))}
       </div>
@@ -406,10 +444,14 @@ export function ReviewCenter() {
           <Search />
           <input
             type="search"
-            aria-label="搜索知识点"
+            aria-label={pending ? "搜索待掌握资料" : "搜索知识点"}
             value={q}
             maxLength={200}
-            placeholder="搜索当前分组的问题或薄弱点"
+            placeholder={
+              pending
+                ? "搜索资料标题、正文或笔记"
+                : "搜索当前分组的问题或薄弱点"
+            }
             onChange={(e) => {
               setQ(e.target.value);
               reset();
@@ -459,7 +501,9 @@ export function ReviewCenter() {
           </button>
         )}
       </div>
-      {!list ? (
+      {pending ? (
+        <PendingDocuments query={query} cat={cat} />
+      ) : !list ? (
         <Loading result={result} />
       ) : !list.total ? (
         <section className="panel">

@@ -34,7 +34,7 @@ function Shell() {
       <aside>
         <div className="brand">
           <Art scene="logo" />
-          知屿 <small>AI</small>
+          千寻 <small>AI</small>
         </div>
         {pages.map((x, i) => {
           const Icon = glyph[i];
@@ -191,7 +191,7 @@ function App() {
   async function refresh() {
     const snapshot = await request("/workspace/overview");
     if (!Array.isArray(snapshot.topics))
-      throw new Error("未获取到主题列表，请检查知屿后端版本。");
+      throw new Error("未获取到主题列表，请检查千寻后端版本。");
     setDb({
       ...snapshot,
       total: snapshot.stats.reduce((n, t) => n + t.count, 0),
@@ -205,7 +205,7 @@ function App() {
         setError("");
         const body = typeof data === "function" ? data() : data;
         const result = await request(path, method, body);
-        const match = path.match(/^\/documents\/(\d+)\/(notes|bookmark)$/);
+        const match = path.match(/^\/documents\/(\d+)\/(notes|bookmark|mastery)$/);
         if (match) {
           const patch = result ?? body;
           setModal((current) =>
@@ -213,7 +213,7 @@ function App() {
               ? { ...current, detail: { ...current.detail, ...patch } }
               : current,
           );
-          if (match[2] === "bookmark") await refresh();
+          if (match[2] !== "notes") await refresh();
           else if (
             Boolean(modal?.detail?.notes?.trim()) !==
             Boolean(patch.notes?.trim())
@@ -253,7 +253,7 @@ function App() {
   if (!db)
     return (
       <div className="empty">
-        {error || "正在载入知屿…"}
+        {error || "正在载入千寻…"}
         {error && (
           <p>
             <button className="plain" onClick={() => location.reload()}>

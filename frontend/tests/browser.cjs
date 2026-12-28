@@ -227,6 +227,15 @@ const { chromium } = require("playwright"),
     await p.fill("[name=body]", sample);
     await save();
     await p.waitForSelector(".read-prose");
+    const mastery = p.locator(".reader .mastery-badge select");
+    assert.equal(await mastery.inputValue(), "0");
+    await mastery.selectOption("25");
+    await p.locator('.mastery-options button:nth-child(2)[aria-pressed="true"]').waitFor();
+    await p.locator(".mastery-options button").nth(2).click();
+    await p.waitForFunction(() => document.querySelector(".reader .mastery-badge select")?.value === "50");
+    assert.equal((await state()).docs.find(x => x.title === title).mastery, 50);
+    await p.screenshot({ path: "test-results/mastery.png" });
+    await p.locator(".read-scroll").evaluate(el => el.scrollTop = 0);
     assert.equal(await p.locator(".read-outline button").count(), 11);
     const position = () =>
       p
@@ -260,6 +269,8 @@ const { chromium } = require("playwright"),
       );
       await btn("退出专注");
       await btn("返回");
+      const badge = p.locator(".article .mastery-badge").filter({ hasText: "掌握 50%" }).first();
+      await badge.locator("select").click({ trial: true });
       await btn(title);
       await p.waitForSelector(".read-prose");
       assert(Math.abs((await position()) - 20) < 10);
@@ -288,12 +299,29 @@ const { chromium } = require("playwright"),
     await stale.getByRole("button", { name: "学习笔记", exact: true }).click();
     await stale.waitForSelector("#notes");
     await btn("学习笔记");
-    await p.fill("#notes", "测试海浪 ABCDEF");
+    const source = "## 测试海浪 ABCDEF\n\n重点\n\n> [!TIP]\n> 提示\n\n~~~sql\nselect 1;\n~~~";
+    await p.fill("#notes", source);
+    await p.locator("#notes").evaluate(el => {
+      const index = el.value.indexOf("重点");
+      el.setSelectionRange(index, index + 2);
+    });
+    await btn("文字标注");
+    await btn("排版预览");
+    const preview = p.locator(".note-preview");
+    await preview.locator("h2").waitFor();
+    assert.equal(await preview.locator("mark").textContent(), "重点");
+    await preview.locator(".read-tip").waitFor();
+    await preview.locator(".snippet").waitFor();
+    assert.equal(await preview.evaluate(el => getComputedStyle(el).fontSize),
+      await p.locator(".read-page .read-prose").first().evaluate(el => getComputedStyle(el).fontSize));
+    await btn("编辑笔记");
+    const formatted = source.replace("重点","==重点==");
+    assert.equal(await p.inputValue("#notes"), formatted);
     await p.getByText("已保存到数据库", { exact: true }).waitFor();
     await stale.fill("#notes", "旧窗口草稿");
     await stale.getByText(/另一窗口已修改笔记/).waitFor({ timeout: 30000 });
     assert.equal(await stale.inputValue("#notes"), "旧窗口草稿");
-    assert.equal((await state()).docs[0].notes, "测试海浪 ABCDEF");
+    assert.equal((await state()).docs[0].notes, formatted);
     await stale.close();
     await p.locator(".read-notes .iconBtn").click();
     await btn("编辑资料");
@@ -337,6 +365,11 @@ const { chromium } = require("playwright"),
       "0",
     ]);
     await p.getByText("1 / 1 已完成").waitFor();
+    await p.locator(".heat button").click();
+    assert.equal(await p.locator(".heat .cell").count(), 119);
+    await p.locator(".upload-day").getByRole("button", { name: title }).click();
+    await p.waitForSelector(".read-page");
+    await btn("返回");
     await btn("AI 问答");
     await p.fill("#question", "任务积压");
     await btn("提问");
@@ -482,6 +515,7 @@ const { chromium } = require("playwright"),
     await p.screenshot({ path: "test-results/review-center.png" });
     await btn("独立答出");
     await p.getByText(/下次评分在/).waitFor();
+    assert.equal((await state()).docs.find(x => x.title === title).mastery, 75);
     await btn("复习历史");
     await p.locator(".rc-events b").getByText("独立答出").waitFor();
     await compare();
@@ -496,6 +530,21 @@ const { chromium } = require("playwright"),
     await btn("归档");
     await p.getByText("没有符合条件的知识点").waitFor();
     await btn("取消资料筛选");
+    const pendingTab = p.locator(".rc-tabs button").filter({ hasText: "待掌握资料" });
+    await pendingTab.click();
+    const pendingDoc = p.locator(".rc .article").filter({ hasText: title });
+    await pendingDoc.locator("select").selectOption("100");
+    await pendingDoc.waitFor({ state: "detached" });
+    await p.getByText("暂无待掌握资料").waitFor();
+    await btn("我的收藏");
+    await p.locator(".article").filter({ hasText: title }).locator("select").selectOption("50");
+    await p.locator(".article").filter({ hasText: "掌握 50%" }).first().waitFor();
+    await btn("复习中心");
+    await pendingTab.click();
+    await pendingDoc.getByRole("button", { name: title }).click();
+    await p.waitForSelector(".read-prose");
+    await btn("返回");
+    await btn("待复习");
     const beforeTasks=(await state()).tasks;
     await btn("新增知识点");
     await p.fill('[name=question]',"独立知识点");

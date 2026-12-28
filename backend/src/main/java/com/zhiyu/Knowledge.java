@@ -65,7 +65,7 @@ class Knowledge {
         String tip = hits.isEmpty() ? "没有匹配到主题词，建议先浏览目录。" :
                 "匹配词包括 "+String.join("、",hits)+"。试着提炼一个能在项目里验证的问题。";
         return new Document(0, cat, minutes, score, input.title(), desc, body, input.url(),
-                tip, false, "", 0);
+                tip, false, "", 0, null);
     }
 
     private int rate(String field, Set<String> terms) {

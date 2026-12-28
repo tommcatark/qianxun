@@ -1,4 +1,5 @@
-import { Loading, Pagination, useDocuments } from "./Pagination";
+import { Mastery } from "./Mastery";
+import { Loading, Pagination, useDocuments, useRemote } from "./Pagination";
 import { useState } from "react";
 import {
   Bookmark,
@@ -31,10 +32,7 @@ export function Meta({ doc: d }) {
   return (
     <div className="meta">
       <Tag cat={d.cat} />
-      <span className="match">
-        <Sparkles />
-        {d.score}% 匹配
-      </span>
+      <Mastery doc={d} />
       <span className="time">
         <Clock3 />
         {d.min} 分钟
@@ -42,7 +40,7 @@ export function Meta({ doc: d }) {
     </div>
   );
 }
-function Article({ doc: d }) {
+export function Article({ doc: d }) {
   const { show, star, scope } = useApp();
   return (
     <article className="article">
@@ -196,7 +194,9 @@ export function Feed() {
         <Pagination result={result} onChange={() => window.scrollTo(0, 0)} />
       )}
       {total > 0 && (
-        <p className="muted pad">匹配度根据标题和正文中的主题关键词估算</p>
+        <p className="muted pad">
+          点击掌握度即可自评，关联复习卡的评分也会更新掌握度。
+        </p>
       )}
     </section>
   );
@@ -351,46 +351,81 @@ function ReviewHint() {
     </section>
   );
 }
-function Heat() {
-  const { db } = useApp();
-  let cells = [],
-    days = 0;
-  for (let i = 118; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    const dt = dateKey(d),
-      count = db.tasks.filter((t) => t.completedOn === dt).length;
-    if (count) days++;
-    cells.push(
-      <div
-        key={dt}
-        title={dt + " · " + count + " 项已完成"}
-        className={"cell l" + Math.min(4, count)}
-      />,
-    );
-  }
+function UploadHeat() {
+  const { db, today, show } = useApp();
+  const [selected, select] = useState(null);
+  const history = useRemote("/workspace/uploads", db.total + ":" + today);
+  const days = history.data?.days ?? [];
+  const counts = new Map(days.map(({ date, count }) => [date, count]));
+  const active = counts.has(selected) ? selected : null;
+  const detail = useRemote(active ? "/workspace/uploads/" + active : null, db);
+  const total = days.reduce((sum, day) => sum + day.count, 0);
   return (
-    <section className="panel">
+    <section className="panel" aria-label="资料上传足迹">
       <div className="head">
         <h2>
           <Activity />
-          学习足迹
+          上传足迹
         </h2>
         <span className="muted">近 17 周</span>
       </div>
-      <div className="heat">{cells}</div>
-      <div className="between muted pad" style={{ marginBottom: 0 }}>
-        <span>
-          期间学习 <b style={{ color: "var(--violet)" }}>{days}</b> 天
-        </span>
-        <div className="legend">
-          少{" "}
-          {[0, 1, 2, 3, 4].map((i) => (
-            <i key={i} className={"cell l" + i} />
-          ))}{" "}
-          多
-        </div>
-      </div>
+      {!history.data ? (
+        <Loading result={history} />
+      ) : (
+        <>
+          <div className="heat">
+            {Array.from({ length: 119 }, (_, i) => {
+              const day = shiftDay(history.data.today, i - 118);
+              const count = counts.get(day) ?? 0;
+              const label = day + " · 上传 " + count + " 篇资料";
+              return count ? (
+                <button
+                  key={day}
+                  title={label}
+                  aria-label={label}
+                  className={"cell l" + Math.min(4, count)}
+                  aria-pressed={day === active}
+                  onClick={() => select(day === active ? null : day)}
+                />
+              ) : (
+                <div className="cell" key={day} title={label} />
+              );
+            })}
+          </div>
+          <div className="between muted pad" style={{ marginBottom: 0 }}>
+            <span>
+              共上传 <b style={{ color: "var(--sky)" }}>{total}</b> 篇 ·{" "}
+              {days.length} 天
+            </span>
+            <div className="legend">
+              少
+              {[0, 1, 2, 3, 4].map((i) => (
+                <i key={i} className={"cell l" + i} />
+              ))}
+              多
+            </div>
+          </div>
+          {active && (
+            <div className="upload-day">
+              <strong>
+                {active} · {counts.get(active)} 篇资料
+              </strong>
+              {!detail.data ? (
+                <Loading result={detail} />
+              ) : (
+                detail.data.map((doc) => (
+                  <button
+                    key={doc.id}
+                    onClick={() => show("read", { doc: doc.id })}
+                  >
+                    {doc.title}
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </>
+      )}
     </section>
   );
 }
@@ -493,7 +528,7 @@ export function Planner() {
             ))}
       </div>
       <div className="stack">
-        <Heat />
+        <UploadHeat />
         <TopicStats />
       </div>
     </div>
@@ -557,7 +592,7 @@ export function Dashboard() {
           <Plan />
           <ReviewHint />
           <div className="stack">
-            <Heat />
+            <UploadHeat />
             <TopicStats />
           </div>
         </div>

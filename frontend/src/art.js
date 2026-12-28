@@ -55,9 +55,9 @@ function paint(canvas, scene) {
       if (rand() < 0.35) dot(x + a, y - n + i + 1, col);
     }
   }
-  const ink = "#302657";
+  const ink = "#123b60";
   if (scene === "banner") {
-    sky(["#8a89ef", "#cabafb", "#ffe3de", "#ffc58c", "#8462ce"]);
+    sky(["#51baf1", "#a5e3ff", "#ffe3de", "#ffc58c", "#368ed7"]);
     for (let i = 0; i < 58; i++) dot(72 + rand() * 310, rand() * 32, "#fffbea");
     for (let [x, y] of [
       [136, 17],
@@ -172,7 +172,7 @@ function paint(canvas, scene) {
         [368, 19],
         [390, 39],
       ],
-      "#a68add",
+      "#6fbae1",
       "#e3b6e4",
       1.6,
     );
@@ -191,8 +191,8 @@ function paint(canvas, scene) {
         [342, 35],
         [390, 21],
       ],
-      "#8575cb",
-      "#b59be5",
+      "#3e97ca",
+      "#80c4e7",
       1.4,
     );
     for (let i = 0; i < 40; i++) {
@@ -210,7 +210,7 @@ function paint(canvas, scene) {
           61 + i,
           rand() * 14 + 1,
           1,
-          rand() < 0.5 ? "#ffe3ec99" : "#a392ec",
+          rand() < 0.5 ? "#ffe3ec99" : "#71c1eb",
         );
       let a = rand() * 16 + i * 0.6;
       box(
@@ -225,21 +225,21 @@ function paint(canvas, scene) {
       for (let i = 0; i < (side === -1 ? 197 : 116); i++) {
         let x = 223 + side * (i + 27),
           y = 61 - Math.pow(i / 116, 2) * 23 + Math.sin(i * 0.15) * 2;
-        box(x, y, 1, 63 + i / 14 - y, "#6757b2");
-        box(x, 63 + i / 14, 1, rand() * 5, "#9180da");
+        box(x, y, 1, 63 + i / 14 - y, "#2a7db8");
+        box(x, 63 + i / 14, 1, rand() * 5, "#54abd7");
         if (rand() < 0.45)
-          pine(x, y + 1, rand() * i * 0.09 + 2, "#6757b2", "#8774cf");
+          pine(x, y + 1, rand() * i * 0.09 + 2, "#2a7db8", "#4e9bcc");
       }
     }
     for (let i = 0; i < 191; i++) {
       let y = Math.floor(47 + i * 0.27 + Math.sin(i * 0.1) * 1.7);
-      box(i, y, 1, 100, "#493991");
-      if (i % 4 === 0) pine(i, y + 2, 5 + rand() * 12, "#504296", "#6862c6");
+      box(i, y, 1, 100, "#1f6198");
+      if (i % 4 === 0) pine(i, y + 2, 5 + rand() * 12, "#276ba3", "#3386c4");
     }
     for (let i = 0; i < 68; i++) {
       let x = 278 + rand() * 110,
         y = 77 - (x - 278) * 0.1;
-      pine(x, y, 6 + (x - 278) * rand() * 0.53, "#463e92", "#6551ad");
+      pine(x, y, 6 + (x - 278) * rand() * 0.53, "#205f91", "#287cb4");
     }
     for (let [x, y, n] of [
       [128, 85, 28],
@@ -252,26 +252,26 @@ function paint(canvas, scene) {
       [363, 84, 84],
       [376, 85, 72],
     ])
-      pine(x, y, n, "#302963", "#594599");
+      pine(x, y, n, "#123e68", "#236fa1");
     for (let i = 0; i < 148; i++) {
       let x = 236 + i,
         y = 81 - i * 0.11 + Math.sin(i * 0.1) * 2 + rand() * 1.7;
       if (i < 19) y += Math.floor((19 - i) / 5) * 5;
-      box(x, y, 1, 32, "#292355");
-      box(x, y, 1, 4 + rand() * 5, "#473483");
+      box(x, y, 1, 32, "#133857");
+      box(x, y, 1, 4 + rand() * 5, "#205680");
       box(x, y - 1, 1, 2, rand() > 0.38 ? "#ef91be" : "#f7bad3");
-      if (rand() > 0.4) box(x, y - 2, 1, rand() * 5 + 1, "#aa60be");
+      if (rand() > 0.4) box(x, y - 2, 1, rand() * 5 + 1, "#428bc1");
     }
     for (let i = 0; i < 125; i++) {
       let x = 244 + rand() * 138,
         y = 81 + rand() * 25 - (x - 251) * 0.09;
-      box(x, y, 2 + rand() * 3, 1, rand() > 0.45 ? "#7441a4" : "#392b70");
+      box(x, y, 2 + rand() * 3, 1, rand() > 0.45 ? "#2a659e" : "#154878");
     }
     for (let i = 0; i < 64; i++) {
       let x = 300 + rand() * 90,
         y = 76 + rand() * 26 - (x - 300) * 0.12;
-      box(x, y, 1, 4, "#7247af");
-      box(x - 1, y, 2, 2, ["#ff9abf", "#ffdc9f", "#b67fe9"][i % 3]);
+      box(x, y, 1, 4, "#256ca5");
+      box(x - 1, y, 2, 2, ["#ff9abf", "#ffdc9f", "#67c6ef"][i % 3]);
     }
     sprite(
       253,
@@ -313,15 +313,15 @@ function paint(canvas, scene) {
         "...################",
       ],
       {
-        "#": "#211c47",
-        D: "#2e2557",
-        G: "#514080",
-        H: "#74579b",
+        "#": "#0b2b4a",
+        D: "#103854",
+        G: "#235379",
+        H: "#3779a3",
         S: "#ffba91",
         P: "#f899a3",
         W: "#ffccad",
-        U: "#9761ea",
-        V: "#6042b6",
+        U: "#2b9ddd",
+        V: "#00699e",
         A: "#a275ae",
         Y: "#ffe29e",
       },
@@ -366,7 +366,7 @@ function paint(canvas, scene) {
     return;
   }
   if (scene === "avatar") {
-    sky(["#a090f7", "#f4c6ee"]);
+    sky(["#68c9f8", "#f4c6ee"]);
     sprite(
       2,
       2,
@@ -390,14 +390,14 @@ function paint(canvas, scene) {
         ".UVVVVUWWWWUVVVVU",
       ],
       {
-        "#": "#252043",
-        N: "#403163",
+        "#": "#102e47",
+        N: "#17486a",
         W: "#ffdaa6",
         S: "#faab86",
         P: "#fc9081",
-        U: "#a586ff",
-        V: "#6555ca",
-        D: "#312247",
+        U: "#4fbafa",
+        V: "#1479b9",
+        D: "#0e3557",
       },
     );
     return;
@@ -410,21 +410,21 @@ function paint(canvas, scene) {
         20 - i * 2,
         1,
         [
-          "#baa3ff",
-          "#a893ff",
-          "#7154de",
-          "#7056dd",
-          "#533abd",
-          "#5036a6",
-          "#4436a8",
-          "#332680",
+          "#87dcff",
+          "#5ccaff",
+          "#189eda",
+          "#178fcf",
+          "#087ebf",
+          "#056fa6",
+          "#096399",
+          "#074e7a",
         ][i],
       );
     }
-    box(3, 11, 16, 2, "#7255ed");
-    box(6, 10, 11, 2, "#977aff");
-    pine(10, 11, 11, "#5640ca", "#9780ff");
-    pine(15, 12, 6, "#4439af", "#c199ff");
+    box(3, 11, 16, 2, "#139ddb");
+    box(6, 10, 11, 2, "#51c6ff");
+    pine(10, 11, 11, "#0076b0", "#54caff");
+    pine(15, 12, 6, "#005e92", "#80ddff");
     star(18, 3, "#ffb32e", 1);
     return;
   }

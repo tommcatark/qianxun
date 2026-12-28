@@ -16,7 +16,7 @@
   margin-bottom: 22px;
 }
 .rc-head > div > svg {
-  color: var(--violet);
+  color: var(--sky);
   width: 24px;
   height: 24px;
 }
@@ -43,8 +43,8 @@
   border-bottom: 3px solid transparent;
 }
 .rc-tabs button[aria-pressed="true"] {
-  color: var(--violet);
-  border-color: var(--violet);
+  color: var(--sky);
+  border-color: var(--sky);
   font-weight: 650;
 }
 .rc-filters {
@@ -110,11 +110,11 @@
   overflow: hidden;
 }
 .rc-list > button[aria-pressed="true"] {
-  background: #f1eeff;
-  color: #5940d7;
+  background: #e4f6ff;
+  color: #006ca1;
 }
 .rc-list > button:hover {
-  background: #f7f5ff;
+  background: #effaff;
 }
 .rc-pages {
   justify-content: center;
@@ -173,7 +173,7 @@
 }
 .rc-ref {
   padding: 18px 0;
-  --accent: var(--violet);
+  --accent: var(--sky);
   --panel: var(--bg);
   --paper: white;
   --rule: var(--border);
@@ -187,7 +187,7 @@
   font-size: 16px;
 }
 .rc-ref blockquote {
-  border-left: 3px solid #bfb3ff;
+  border-left: 3px solid #9bdfff;
   background: var(--bg);
   padding: 12px 15px;
   margin-bottom: 16px;
@@ -225,7 +225,7 @@
   gap: 18px;
 }
 .rc-controls button:hover {
-  color: var(--violet);
+  color: var(--sky);
 }
 .rc-controls svg,
 .rc-edit svg {

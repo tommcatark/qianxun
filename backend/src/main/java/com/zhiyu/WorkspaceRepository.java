@@ -1,6 +1,7 @@
 package com.zhiyu;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.RowMapper;
@@ -10,6 +11,12 @@ import static com.zhiyu.Models.*;
 
 @Repository
 class WorkspaceRepository {
+    private static final String PENDING = "coalesce(d.mastery,0) < 100";
+
+    long pendingDocuments() {
+        return db.queryForObject("select count(*) from zhiyu.document d where "+PENDING,Long.class);
+    }
+
     private final JdbcTemplate db;
 
     WorkspaceRepository(JdbcTemplate db) {
@@ -20,7 +27,7 @@ class WorkspaceRepository {
             r.getLong("id"), r.getInt("topic_id"), r.getInt("minutes"), r.getInt("score"),
             r.getString("title"), r.getString("summary"), r.getString("body"),
             Objects.toString(r.getString("url"), ""), r.getString("advice"), r.getBoolean("saved"),
-            r.getString("notes"), r.getLong("note_version"));
+            r.getString("notes"), r.getLong("note_version"), r.getObject("mastery",Integer.class));
     private static final String TASK_QUERY = """
             select t.id,t.title,t.document_id,t.planned_on,t.minutes,t.completed_on,t.content,d.title as doc_title
             from zhiyu.task t left join zhiyu.document d on d.id=t.document_id
@@ -95,6 +102,24 @@ class WorkspaceRepository {
         return db.query(sql,(r,i)->new TopicStats(r.getInt(1),r.getLong(2),r.getLong(3),r.getLong(4),r.getLong(5)));
     }
 
+    List<UploadDay> uploadDays(LocalDate today, ZoneId zone) {
+        return db.query("""
+                select cast(created_at at time zone ? as date) as upload_day, count(*)
+                from zhiyu.document where created_at>=? and created_at<?
+                group by 1 order by 1
+                """,(r,i)->new UploadDay(r.getObject(1,LocalDate.class),r.getLong(2)),
+                zone.getId(),today.minusWeeks(17).plusDays(1).atStartOfDay(zone).toOffsetDateTime(),
+                today.plusDays(1).atStartOfDay(zone).toOffsetDateTime());
+    }
+
+    List<Link> uploadsOn(LocalDate day, ZoneId zone) {
+        return db.query("""
+                select id,title from zhiyu.document where created_at>=? and created_at<?
+                order by created_at desc,id desc
+                """,(r,i)->new Link(r.getLong(1),r.getString(2)),
+                day.atStartOfDay(zone).toOffsetDateTime(),day.plusDays(1).atStartOfDay(zone).toOffsetDateTime());
+    }
+
     List<Link> references() {
         return db.query("""
                 select id,title from zhiyu.document where id in
@@ -112,6 +137,7 @@ class WorkspaceRepository {
         var args = new ArrayList<Object>();
         String where = " from zhiyu.document d where " + switch (scope) {
             case "all" -> "1=1";
+            case "pending" -> PENDING;
             case "saved" -> "d.saved";
             case "notes" -> HAS_NOTES;
             case "reviews" -> "exists (select 1 from zhiyu.review_card r where r.document_id=d.id and r.status<>'ARCHIVED')";
@@ -140,12 +166,12 @@ class WorkspaceRepository {
                     """;
             default -> "d.id desc";
         };
-        String sql="select d.id,d.topic_id,d.minutes,d.score,d.title,d.summary,d.saved"+where
+        String sql="select d.id,d.topic_id,d.minutes,d.mastery,d.title,d.summary,d.saved"+where
                 +" order by "+order+" limit ? offset ?";
         args.add(size);
         args.add((long)(page-1)*size);
         var items=db.query(sql,(r,i)->new DocumentSummary(r.getLong(1),r.getInt(2),r.getInt(3),
-                r.getInt(4),r.getString(5),r.getString(6),r.getBoolean(7)),args.toArray());
+                r.getObject(4,Integer.class),r.getString(5),r.getString(6),r.getBoolean(7)),args.toArray());
         return new DocumentPage(items,total,page,size,pages);
     }
 
@@ -179,6 +205,10 @@ class WorkspaceRepository {
                 """,d.cat(),d.title(),key,url,d.desc(),d.body(),d.tip(),d.min(),d.score(),id));
         }
         return document(id);
+    }
+
+    void mastery(long id,int value) {
+        requireRow(db.update("update zhiyu.document set mastery=? where id=?",value,id));
     }
 
     void bookmark(long id, boolean value) {

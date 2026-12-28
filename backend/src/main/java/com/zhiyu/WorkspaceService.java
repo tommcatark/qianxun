@@ -34,10 +34,21 @@ class WorkspaceService {
     }
 
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
+    public UploadHistory uploads() {
+        var today=LocalDate.now(clock);
+        return new UploadHistory(today,store.uploadDays(today,clock.getZone()));
+    }
+
+    @Transactional(readOnly=true)
+    public List<Link> uploadsOn(LocalDate day) {
+        return store.uploadsOn(day,clock.getZone());
+    }
+
+    @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Overview overview() {
         var topics=store.topics();
         return new Overview(store.profile(topics),topics,store.stats(),store.tasks(),reviews.summaries(),
-                store.history(),store.references(),store.suggestions(),knowledge.enabled());
+                store.history(),store.references(),store.suggestions(),store.pendingDocuments(),knowledge.enabled());
     }
 
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
@@ -84,6 +95,13 @@ class WorkspaceService {
         var result=knowledge.classify(material,topics);
         try {return store.write(id,result);}
         catch(DuplicateKeyException e){throw new IllegalStateException("已收录标题和链接都相同的资料");}
+    }
+
+    public Mastery mastery(long id,Integer value) {
+        if(value==null || value<0 || value>100 || value%25!=0)
+            throw new IllegalArgumentException("掌握程度仅支持 0、25、50、75、100");
+        store.mastery(id,value);
+        return new Mastery(value);
     }
 
     public void bookmark(long id, Boolean saved){store.bookmark(id,selected(saved));}

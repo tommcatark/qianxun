@@ -1,3 +1,5 @@
+import { useMarkupTools } from "./BodyEditor";
+import { Mastery } from "./Mastery";
 import { Chat } from "./Chat";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
@@ -250,6 +252,18 @@ export function Reader({ doc: d, task: t, openNotes = false, citation }) {
   const [narrow, setNarrow] = useState(() => innerWidth < 1060);
   const defaultSide = !narrow && outline.length ? "toc" : null;
   const [side, setSide] = useState(openNotes ? "notes" : defaultSide);
+  const notesBox = useRef(null);
+  const [notePreview, setNotePreview] = useState(() =>
+    openNotes && d.notes?.trim() ? d.notes : null,
+  );
+  const noteBlocks = useMemo(
+    () => (notePreview ? parseReading(notePreview).blocks : []),
+    [notePreview],
+  );
+  const { tools, clearWarning } = useMarkupTools((text) => {
+    notesBox.current.value = text;
+    note(text);
+  });
   const returnToContents = useRef(openNotes && defaultSide === "toc");
   const [focus, setFocus] = useState(false);
   const [formatting, setFormatting] = useState(false);
@@ -292,8 +306,11 @@ export function Reader({ doc: d, task: t, openNotes = false, citation }) {
       ?.scrollIntoView({ block: "nearest" });
   }, [active, panel]);
   function switchPanel(name) {
-    if (name === "notes" && panel !== "notes")
+    if (name === "notes" && panel !== "notes") {
       returnToContents.current = panel === "toc" && !narrow;
+      const text = notesBox.current.value;
+      setNotePreview(text.trim() ? text : null);
+    }
     const previous =
       name === "notes" && returnToContents.current && !narrow ? "toc" : null;
     setSide(panel === name ? previous : name);
@@ -325,6 +342,7 @@ export function Reader({ doc: d, task: t, openNotes = false, citation }) {
         dirty.current = !ok;
         if (!ok) {
           pending.current = notes;
+          setNotePreview(null);
           setFocus(false);
           setSide("notes");
         }
@@ -382,8 +400,9 @@ export function Reader({ doc: d, task: t, openNotes = false, citation }) {
   function locate(ref) {
     if (!ref?.excerpt) return;
     if (ref.kind === "NOTES") {
+      setNotePreview(null);
       setSide("notes");
-      const box = dialog.current.querySelector("#notes");
+      const box = notesBox.current;
       const at = box.value.indexOf(ref.excerpt);
       if (at < 0) {
         setStatus("原笔记已修改，未找到原文");
@@ -423,9 +442,10 @@ export function Reader({ doc: d, task: t, openNotes = false, citation }) {
     if (citation) locate(citation);
   }, [citation]);
   function appendAnswer(content) {
-    const box = dialog.current.querySelector("#notes");
+    const box = notesBox.current;
     box.value = content;
     note(content);
+    setNotePreview(content);
     setSide("notes");
   }
   const back = () => (t ? show("taskDetail", { task: t.id }) : close());
@@ -640,6 +660,7 @@ export function Reader({ doc: d, task: t, openNotes = false, citation }) {
             <h1 id="reader-title">{d.title}</h1>
             <div className="read-info">
               <Tag cat={d.cat} />
+              {!focus && <Mastery doc={d} />}
               <span>{words.toLocaleString("zh-CN")} 字</span>
               <span>
                 <Clock3 />约 {d.min} 分钟
@@ -676,9 +697,10 @@ export function Reader({ doc: d, task: t, openNotes = false, citation }) {
             </div>
             {!focus && (
               <div className="read-end">
+                <Mastery doc={d} expanded />
                 <div>
                   <Lightbulb />
-                  学习建议 · {d.score}% 匹配
+                  学习建议
                 </div>
                 <p>{d.tip}</p>
                 <button onClick={() => switchPanel("notes")}>
@@ -706,7 +728,7 @@ export function Reader({ doc: d, task: t, openNotes = false, citation }) {
                 clear: () => setAiSelection(""),
                 leave,
                 append: appendAnswer,
-                currentNote: () => dialog.current.querySelector("#notes").value,
+                currentNote: () => notesBox.current.value,
                 locate,
                 close: () => setSide(null),
               }}
@@ -721,20 +743,54 @@ export function Reader({ doc: d, task: t, openNotes = false, citation }) {
           <div className="read-side-head">
             <NotebookPen />
             学习笔记
+            <button
+              className="note-mode"
+              onClick={() => {
+                if (notePreview === null) {
+                  setNotePreview(notesBox.current.value);
+                } else {
+                  setNotePreview(null);
+                  requestAnimationFrame(() => notesBox.current?.focus());
+                }
+              }}
+            >
+              {notePreview === null ? "排版预览" : "编辑笔记"}
+            </button>
             <IconButton
               label="收起笔记"
               icon={X}
               onClick={() => switchPanel("notes")}
             />
           </div>
+          {panel === "notes" &&
+            (notePreview === null ? (
+              tools(notesBox)
+            ) : (
+              <div
+                className="read-prose note-preview"
+                tabIndex={0}
+                aria-label="笔记预览"
+              >
+                {noteBlocks.length ? (
+                  <TextBlocks blocks={noteBlocks} />
+                ) : (
+                  <p>写下笔记后即可预览</p>
+                )}
+              </div>
+            ))}
           <textarea
+            ref={notesBox}
+            hidden={notePreview !== null}
             id="notes"
             aria-label="学习笔记"
             maxLength={8000}
             defaultValue={d.notes}
-            onChange={(e) => note(e.target.value)}
+            onChange={(e) => {
+              clearWarning();
+              note(e.target.value);
+            }}
             onBlur={flush}
-            placeholder="写下收获或疑问…"
+            placeholder="写下收获或疑问，支持 Markdown…"
           />
           <div role="status">
             {status}

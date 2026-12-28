@@ -1,4 +1,4 @@
-# 知屿 2.1 HTTP 接口
+# 千寻 2.1 HTTP 接口
 
 服务默认位于 `http://127.0.0.1:8820`。以下路径都以 `/api` 开头。开发服务器 5174 将该前缀代理到 8820。生产构建由 Spring Boot 同源提供静态页面。应用仅限本机单人使用，没有用户登录与租户隔离。
 
@@ -8,11 +8,14 @@
 | --- | --- | --- |
 | GET /workspace/overview | 无 | 工作区概览，含主题统计 stats、计划、复习、问答记录、引用标题和建议，不含资料正文 |
 | GET /workspace | 无 | 完整快照，仅用于导出和兼容旧版客户端 |
+| GET /workspace/uploads | 无 | 北京时间 today 及最近 119 天内有新增资料的日期和数量 days（date、count），只统计现有资料的 created_at |
+| GET /workspace/uploads/{day} | 日期 YYYY-MM-DD | 当天新增的现有资料 id 和 title，按创建时间倒序排列 |
 | GET /documents | page、size、scope、cat、sort、q | items 为当前页摘要，另含 total、page、size、pages |
 | GET /documents/{id} | 资料 ID | 完整资料，含正文、笔记和版本号 |
 | POST /import | multipart/form-data，字段 file | title、body。仅预览，确认后再提交资料 |
 | POST /documents | title、body、url、cat | 新建的资料，含 id 和 noteVersion |
-| PUT /documents/{id} | 同上 | 更新后的资料，保留收藏和笔记 |
+| PUT /documents/{id}/mastery | mastery 为整数 0、25、50、75、100 之一 | 返回更新后的 mastery，新资料默认 0，旧资料未评价时为 null |
+| PUT /documents/{id} | title、body、url、cat | 更新后的资料，保留掌握程度、收藏和笔记 |
 | PUT /documents/{id}/notes | notes、noteVersion | notes 和递增后的 noteVersion |
 | PUT /documents/{id}/bookmark | saved 布尔值 | 更新收藏状态 |
 | DELETE /documents/{id} | 无 | 删除资料及其关联记录，保留复习卡和复习历史，解除卡片与资料的关联 |
@@ -37,9 +40,13 @@
 
 ## 资料分页
 
-知识库默认从第 1 页起，每页 12 条，支持 24 和 48 条。首页推荐使用 4 条。页码超出范围时返回最后一页，空结果的页码和总页数均为 1。摘要包含 id、cat、min、score、title、desc 和 saved。
+关联复习卡每次有效评分会更新资料掌握程度。独立答出增加 25，看提示才会保持原值，没想起减少 25。未评价按 0 起算，评分后限制在 25 至 100 之间。
 
-- scope 可选 all、saved、notes、reviews，默认 all。cat 默认 -1 表示全部主题。
+资料列表 scope=pending 返回未评价或掌握度低于 100% 的资料，支持搜索和主题筛选。工作区概览 pendingDocuments 为这类资料的总数。该分组不改变复习卡的到期统计。
+
+知识库默认从第 1 页起，每页 12 条，支持 24 和 48 条。首页推荐使用 4 条。页码超出范围时返回最后一页，空结果的页码和总页数均为 1。摘要包含 id、cat、min、mastery、title、desc 和 saved。
+
+- scope 可选 all、saved、notes、reviews、pending，默认 all。cat 默认 -1 表示全部主题。
 - sort 可选 newest、minutes、recommended，默认按 id 倒序，同分按 id 倒序。
 - q 是最长 200 字的关键词，按字面值在标题、摘要、正文、笔记及主题中查找。
 - 例如 `GET /api/documents?page=2&size=12&scope=notes&cat=1&sort=minutes`。

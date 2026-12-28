@@ -14,46 +14,19 @@ import { parseReading } from "./reading.mjs";
 import { TextBlocks } from "./ReadingBlocks";
 import "./editor.css";
 
-export function BodyEditor({
-  body,
-  onChange,
-  busy,
-  label = "正文或笔记（选填）",
-}) {
-  const popup = useRef(null),
-    small = useRef(null),
-    big = useRef(null);
-  const [preview, setPreview] = useState(false);
-  const blocks = useMemo(
-    () => (preview ? parseReading(body).blocks : []),
-    [preview, body],
-  );
-  function transfer(from, to) {
-    const { selectionStart, selectionEnd, scrollTop } = from.current;
-    to.current.focus({ preventScroll: true });
-    to.current.setSelectionRange(selectionStart, selectionEnd);
-    to.current.scrollTop = scrollTop;
-  }
-  function expand() {
-    popup.current.showModal();
-    transfer(small, big);
-  }
-  function collapse() {
-    popup.current.close();
-    setPreview(false);
-    transfer(big, small);
-  }
+export function useMarkupTools(onChange, busy = false) {
   const [language, setLanguage] = useState("sql");
   const [warning, setWarning] = useState("");
   function tools(ref) {
     function apply(type) {
       const el = ref.current;
       const change = formatSelection(
-        body,
+        el.value,
         el.selectionStart,
         el.selectionEnd,
         type,
         language,
+        el.maxLength,
       );
       setWarning(change.error || "");
       if (change.error) return;
@@ -116,12 +89,45 @@ export function BodyEditor({
       </div>
     );
   }
+  return { tools, clearWarning: () => setWarning("") };
+}
+
+export function BodyEditor({
+  body,
+  onChange,
+  busy,
+  label = "正文或笔记（选填）",
+}) {
+  const popup = useRef(null),
+    small = useRef(null),
+    big = useRef(null);
+  const [preview, setPreview] = useState(false);
+  const blocks = useMemo(
+    () => (preview ? parseReading(body).blocks : []),
+    [preview, body],
+  );
+  function transfer(from, to) {
+    const { selectionStart, selectionEnd, scrollTop } = from.current;
+    to.current.focus({ preventScroll: true });
+    to.current.setSelectionRange(selectionStart, selectionEnd);
+    to.current.scrollTop = scrollTop;
+  }
+  function expand() {
+    popup.current.showModal();
+    transfer(small, big);
+  }
+  function collapse() {
+    popup.current.close();
+    setPreview(false);
+    transfer(big, small);
+  }
+  const { tools, clearWarning } = useMarkupTools(onChange, busy);
   const props = {
     value: body,
     maxLength: MAX_BODY_LENGTH,
     readOnly: busy,
     onChange: (e) => {
-      setWarning("");
+      clearWarning();
       onChange(e.target.value);
     },
     placeholder: "粘贴正文或输入 Markdown，保存后自动排版…",

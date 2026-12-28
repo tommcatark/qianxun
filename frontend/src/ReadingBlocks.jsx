@@ -94,7 +94,7 @@ function FlowDiagram({ flow: { width, height, w, h, nodes, paths } }) {
             refY="3.5"
             orient="auto"
           >
-            <path d="M0 0 L7 3.5 L0 7 Z" fill="#9082db" />
+            <path d="M0 0 L7 3.5 L0 7 Z" fill="#3d99c4" />
           </marker>
         </defs>
         {paths.map((d, i) => (
@@ -102,7 +102,7 @@ function FlowDiagram({ flow: { width, height, w, h, nodes, paths } }) {
             key={i}
             d={d}
             fill="none"
-            stroke="#9082db"
+            stroke="#3d99c4"
             strokeWidth="1.8"
             markerEnd={"url(#" + marker + ")"}
           />
@@ -115,8 +115,8 @@ function FlowDiagram({ flow: { width, height, w, h, nodes, paths } }) {
               width={w}
               height={h}
               rx="10"
-              fill={n.next.length ? "#f1efff" : "#e2f8f1"}
-              stroke={n.next.length ? "#9985ec" : "#46ad95"}
+              fill={n.next.length ? "#e4f6ff" : "#e2f8f1"}
+              stroke={n.next.length ? "#53b2df" : "#46ad95"}
             />
             {n.lines.map((line, i) => (
               <text
@@ -125,7 +125,7 @@ function FlowDiagram({ flow: { width, height, w, h, nodes, paths } }) {
                 y={n.y + (i - (n.lines.length - 1) / 2) * 22}
                 textAnchor="middle"
                 dominantBaseline="central"
-                fill="#302952"
+                fill="#17435e"
                 fontSize="14"
                 fontWeight="550"
               >

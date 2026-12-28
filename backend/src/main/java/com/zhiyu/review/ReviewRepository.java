@@ -106,6 +106,20 @@ public class ReviewRepository {
             update zhiyu.review_card set stage=?,due_on=?,last_reviewed=?,status=?,version=version+1,
             update_time=current_timestamp where id=?
             """,n.stage(),n.due(),n.rating()?today:c.lastReviewed(),n.status(),c.id());
+        // Only accepted ratings change mastery. The caller handles duplicate request IDs.
+        if(n.rating() && c.doc()!=null) {
+            int delta=switch(a.action()) {
+                case "PASS" -> 25;
+                case "MISS" -> -25;
+                case "HINT" -> 0;
+                default -> throw new IllegalArgumentException("未知评分");
+            };
+            db.update("""
+                update zhiyu.document
+                set mastery=greatest(25,least(100,coalesce(mastery,0)+?))
+                where id=?
+                """,delta,c.doc());
+        }
         return get(c.id());
     }
 

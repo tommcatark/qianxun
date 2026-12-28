@@ -3,12 +3,12 @@
 }
 .ai-shell {
   --paper: white;
-  --panel: #f7f8fc;
+  --panel: #f4faff;
   --rule: var(--border);
-  --accent: var(--violet);
+  --accent: var(--sky);
   --ink: var(--dark);
   --secondary: #656a84;
-  --tint: #f3f1ff;
+  --tint: #eaf8ff;
   display: flex;
   position: relative;
   min-width: 0;
@@ -33,7 +33,7 @@
   min-width: 0;
 }
 .ai-shell button:not(.primary):hover {
-  color: var(--violet);
+  color: var(--sky);
   background: var(--tint);
 }
 .ai-shell button:disabled {
@@ -63,11 +63,11 @@
   flex-direction: column;
   gap: 14px;
   padding: 20px 14px 12px;
-  background: #fafaff;
+  background: #f7fcff;
   border-right: 1px solid var(--rule);
 }
 .ai-list > .primary {
-  box-shadow: 0 4px 10px #6448eb1a;
+  box-shadow: 0 4px 10px #078dce1a;
 }
 .ai-search,
 .ai-search input,
@@ -147,11 +147,11 @@
   justify-content: space-between;
 }
 .ai-session[aria-current="true"] {
-  background: #ebe8ff;
-  color: #5534d6;
+  background: #daf2ff;
+  color: #03699e;
 }
 .ai-session[aria-current="true"] :is(svg, small) {
-  color: #7158cd;
+  color: #0b74a4;
 }
 .ai-session[aria-current="true"] span {
   font-weight: 650;
@@ -206,7 +206,7 @@
   display: inline-block;
   width: 7px;
   height: 7px;
-  background: #8d77f8;
+  background: #37ade7;
   border-radius: 50%;
   margin: 0 7px 1px 0;
 }
@@ -238,14 +238,14 @@
   display: inline-grid;
   place-items: center;
   border-radius: 10px;
-  background: linear-gradient(135deg, #9578ff, #5941e6);
+  background: linear-gradient(135deg, #43bdf5, #0379b7);
   color: white;
 }
 .ai-welcome {
   width: 56px;
   height: 56px;
   border-radius: 18px;
-  box-shadow: 0 8px 25px #6e51f52e;
+  box-shadow: 0 8px 25px #0b9bd92e;
   transform: rotate(-6deg);
 }
 .ai-welcome svg {
@@ -276,15 +276,15 @@
   margin: 0 6px;
 }
 .ai-empty button svg {
-  color: var(--violet);
+  color: var(--sky);
 }
 .ai-me {
   margin: 8px 0 25px auto;
   max-width: 84%;
   width: fit-content;
   padding: 11px 17px;
-  color: #3c3079;
-  background: #efecff;
+  color: #16496a;
+  background: #dff3ff;
   border-radius: 17px 17px 4px 17px;
   font-size: 15px;
   line-height: 1.8;
@@ -293,7 +293,7 @@
 .ai-me blockquote {
   margin: 0 0 8px;
   padding-left: 9px;
-  border-left: 3px solid #b0a0f8;
+  border-left: 3px solid #8dd7f8;
   max-height: 100px;
   overflow: auto;
   font-size: 13px;
@@ -325,7 +325,7 @@
 }
 .ai-mode {
   background: var(--tint);
-  color: #6347c4;
+  color: #006fa5;
   border-radius: 6px;
   padding: 2px 8px;
 }
@@ -353,7 +353,7 @@
   overflow: auto;
 }
 .ai-shell .ai-inline-ref {
-  color: var(--violet);
+  color: var(--sky);
   padding: 0 3px;
   font-size: 13px;
   font-weight: 600;
@@ -363,10 +363,10 @@
   gap: 6px;
 }
 .ai-refs button {
-  color: #57459e;
+  color: #185d83;
   border-radius: 8px;
-  background: #faf9ff;
-  border: 1px solid #eae6ff;
+  background: #f6fcff;
+  border: 1px solid #dbf3ff;
   padding: 5px 9px;
   text-align: left;
   overflow-wrap: anywhere;
@@ -401,9 +401,9 @@
 .ai-jump button {
   position: absolute;
   bottom: 8px;
-  color: var(--violet);
+  color: var(--sky);
   background: white;
-  border: 1px solid #e5dfff;
+  border: 1px solid #c9ebff;
   box-shadow: 0 4px 18px #302e6220;
   border-radius: 20px;
   padding: 6px 14px;
@@ -420,8 +420,8 @@
   padding: 14px 16px 10px;
 }
 .ai-compose:focus-within {
-  border-color: #ae9cfa;
-  box-shadow: 0 0 0 3px #7856ee0d;
+  border-color: #73c9f5;
+  box-shadow: 0 0 0 3px #079fdc0d;
 }
 .ai-compose textarea {
   display: block;
@@ -453,7 +453,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  color: #5940ca;
+  color: #006da4;
   max-width: 100%;
 }
 .ai-choose svg {
@@ -494,16 +494,16 @@
   width: 15px;
   height: 15px;
   margin: 0;
-  accent-color: var(--violet);
+  accent-color: var(--sky);
 }
 .ai-range button[title] {
   display: block;
   max-width: min(190px, 100%);
-  color: var(--violet);
+  color: var(--sky);
 }
 .ai-compose .ai-selection {
   display: block;
-  color: var(--violet);
+  color: var(--sky);
   margin: 0 0 10px;
 }
 .ai-compose .primary {
@@ -511,8 +511,8 @@
 }
 .ai-compose .primary:disabled {
   opacity: 1;
-  background: #eae6fc;
-  color: #7363b3;
+  background: #e0f3fc;
+  color: #326984;
 }
 .ai-notice {
   line-height: 1.4;

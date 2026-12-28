@@ -168,7 +168,7 @@ function Reply({ m, question, retry, busy, reader, archived }) {
         <span className="ai-icon">
           <Sparkles />
         </span>
-        <b>知屿 AI</b>
+        <b>千寻 AI</b>
         {m.scope && (
           <span className="ai-mode">
             {labels[m.scope]}

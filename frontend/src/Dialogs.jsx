@@ -628,7 +628,7 @@ function Profile() {
             );
             const a = document.createElement("a");
             a.href = url;
-            a.download = "知屿学习记录.json";
+            a.download = "千寻学习记录.json";
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
           } catch (e) {

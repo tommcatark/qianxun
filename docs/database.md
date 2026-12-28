@@ -1,4 +1,4 @@
-# 知屿 2.1 数据库设计
+# 千寻 2.1 数据库设计
 
 ## 连接和版本
 
@@ -21,6 +21,8 @@
 - 两台主机均需升级。中转时先同步主题、资料，再依次同步 chat_session、chat_message（按会话内 seq 顺序）、chat_citation，按 UUID 合并，保留源 update_time。新表使用带时区时间戳和更新触发器。归档保留所有消息；同一会话请避免两台机器同时编辑。中间库不会自动升级。
 
 - V8 为 chat_message 增加 scope、document_id、topic_id、include_notes、scope_title。按原会话回填存量消息，PostgreSQL 更新触发器会刷新这些消息的 update_time。同步前请在两台主机和中转表补齐字段，按 UUID 更新已有行。历史消息的资料编号、主题编号和名称仅用于快照，不随来源删除而丢失。chat_session 中的设置代表最近一次提交的选择。
+- V9 为 document 增加可空整数 mastery，取值为 0、25、50、75、100，空值表示未评价。旧资料保留原有分类分数 score，不用它推算掌握程度。跨主机同步前请在两端完成迁移，给中转表补充可空整数列 mastery，并更新同步字段映射。
+- V10 将 document.mastery 的默认值设为 0，不回填旧记录。复习中心实时查询待掌握资料，不创建额外的复习卡。
 
 ## 表与关联
 

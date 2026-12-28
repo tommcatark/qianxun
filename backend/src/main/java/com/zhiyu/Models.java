@@ -8,14 +8,17 @@ final class Models {
     static final int MAX_BODY_LENGTH = 35_000;
 
     record Document(long id, int cat, int min, int score, String title, String desc, String body,
-                    String url, String tip, boolean saved, String notes, long noteVersion) {}
-    record DocumentSummary(long id, int cat, int min, int score, String title, String desc, boolean saved) {}
+                    String url, String tip, boolean saved, String notes, long noteVersion, Integer mastery) {}
+    record DocumentSummary(long id, int cat, int min, Integer mastery, String title, String desc, boolean saved) {}
     record DocumentPage(List<DocumentSummary> items, long total, int page, int size, int pages) {}
+    record UploadDay(LocalDate date, long count) {}
+    record UploadHistory(LocalDate today, List<UploadDay> days) {}
     record TopicStats(int cat, long count, long saved, long notes, long minutes) {}
     record Link(long id, String title) {}
     record Overview(Profile profile, List<Topic> topics, List<TopicStats> stats, List<Task> tasks,
                     List<Summary> reviews, List<Exchange> history, List<Link> references,
-                    List<Link> suggestions, boolean aiEnabled) {}
+                    List<Link> suggestions, long pendingDocuments, boolean aiEnabled) {}
+    record Mastery(Integer mastery) {}
     record Material(String title, String body, String url, Integer cat) {}
     record Mark(Boolean saved) {}
     record Notes(String notes, Long noteVersion) {}

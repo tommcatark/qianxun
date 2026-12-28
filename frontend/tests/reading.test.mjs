@@ -63,3 +63,9 @@ test("整行代码保留缩进和标注字符，超长输入不截断", () => {
   assert.equal(b.lines.join("\n"), s);
   assert.ok(formatSelection("a".repeat(35000), 0, 1, "mark").error);
 });
+
+test("笔记标注遵守 8000 字符限制", () => {
+  const text = "a".repeat(7996);
+  assert.equal(formatSelection(text, 0, 1, "mark", "", 8000).body.length, 8000);
+  assert.ok(formatSelection(text + "b", 0, 1, "mark", "", 8000).error);
+});
