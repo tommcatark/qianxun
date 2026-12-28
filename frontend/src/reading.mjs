@@ -1,3 +1,4 @@
+import { flowHeader, flowLink, layoutFlow } from "./flow.mjs";
 // 只生成展示用的结构，正文和代码均不写回数据库。
 const heading =
   /^(?:第[一二三四五六七八九十百零〇两\d]+(?:章|节|篇|部分)|[一二三四五六七八九十百]+[、.．]|[（(][一二三四五六七八九十百\d]+[）)]|【[^】]+】$|\d+(?:\.\d+){1,3}\s+)\s*\S*/u;
@@ -38,6 +39,17 @@ export function parseReading(text, insideTip = false) {
   for (let i = 0; i < lines.length; i++) {
     const line = get(i);
     if (!line) continue;
+    if (flowHeader(line) && flowLink(get(i + 1))) {
+      const source = [lines[i]];
+      while (flowLink(get(i + 1))) source.push(lines[++i]);
+      blocks.push({
+        kind: "code",
+        language: "mermaid",
+        lines: source,
+        flow: layoutFlow(source),
+      });
+      continue;
+    }
     const fence = /^(\x60{3,}|~{3,})\s*([^\s]*)/.exec(line);
     if (fence) {
       const code = { kind: "code", language: fence[2].slice(0, 32), lines: [] };
@@ -46,6 +58,8 @@ export function parseReading(text, insideTip = false) {
         if (close.startsWith(fence[1]) && /^(?:\x60+|~+)$/.test(close)) break;
         code.lines.push(lines[i]);
       }
+      if (!code.language || /^mermaid$/i.test(code.language))
+        code.flow = layoutFlow(code.lines);
       blocks.push(code);
       continue;
     }

@@ -42,6 +42,9 @@ test("首页统计按笔记、复习卡筛选知识库", async (t) => {
   await page.route("**/*", (route) => {
     const request = route.request();
     const url = new URL(request.url()).pathname;
+    if (url === "/api/chat/sessions") return route.fulfill({ json: [] });
+    if (url === "/api/chat/capabilities")
+      return route.fulfill({ json: { enabled: false } });
     if (url === "/api/workspace/overview") {
       const { docs, ...rest } = db;
       const stats = [0, 7].map((cat) => {
@@ -114,6 +117,13 @@ test("首页统计按笔记、复习卡筛选知识库", async (t) => {
   };
   await page.goto("http://127.0.0.1/");
   await page.locator(".counts").waitFor();
+  await click("AI 问答");
+  await page.locator(".ai-range select").first().selectOption("GENERAL");
+  await page.fill("#question", "如何学习 Java？");
+  await page.press("#question", "Enter");
+  assert.equal(await page.inputValue("#question"), "如何学习 Java？");
+  assert(await page.getByRole("button", { name: "提问", exact: true }).isDisabled());
+  await click("学习概览");
   assert.deepEqual(await page.locator(".counts b").allTextContents(), [
     "4",
     "1",

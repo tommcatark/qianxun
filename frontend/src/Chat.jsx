@@ -728,7 +728,7 @@ export function Chat({ reader }) {
               aria-label="问题"
               placeholder="输入问题，Shift + Enter 换行"
               maxLength={4000}
-              disabled={blocked || disabled}
+              disabled={disabled || (!general && blocked)}
               value={text}
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => {
@@ -854,7 +854,7 @@ export function Chat({ reader }) {
                       ? "问题和近期对话将发送给模型"
                       : "问题、近期对话和命中片段将发送给模型"
                     : general
-                      ? "请在后端配置 DeepSeek 密钥"
+                      ? "可以先输入问题，发送前请在后端配置 DeepSeek 密钥"
                       : "仅显示原文，不调用模型"}
                 {active ? " · 切换范围后不带入历史对话" : ""}
               </small>

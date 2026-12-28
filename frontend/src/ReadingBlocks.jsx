@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import { Check, Copy, Lightbulb } from "lucide-react";
 import "./prose.css";
 
@@ -68,7 +68,78 @@ function highlight(code, lang) {
     );
   });
 }
+function FlowDiagram({ flow: { width, height, w, h, nodes, paths } }) {
+  const marker = useId();
+  return (
+    <div style={{ overflowX: "auto", padding: "10px 0" }}>
+      <svg
+        role="img"
+        aria-label="流程图"
+        viewBox={"0 0 " + width + " " + height}
+        width={width}
+        style={{
+          display: "block",
+          margin: "auto",
+          maxWidth: "100%",
+          minWidth: width * 0.82,
+          height: "auto",
+        }}
+      >
+        <defs>
+          <marker
+            id={marker}
+            markerWidth="7"
+            markerHeight="7"
+            refX="6"
+            refY="3.5"
+            orient="auto"
+          >
+            <path d="M0 0 L7 3.5 L0 7 Z" fill="#9082db" />
+          </marker>
+        </defs>
+        {paths.map((d, i) => (
+          <path
+            key={i}
+            d={d}
+            fill="none"
+            stroke="#9082db"
+            strokeWidth="1.8"
+            markerEnd={"url(#" + marker + ")"}
+          />
+        ))}
+        {nodes.map((n) => (
+          <g key={n.id}>
+            <rect
+              x={n.x - w / 2}
+              y={n.y - h / 2}
+              width={w}
+              height={h}
+              rx="10"
+              fill={n.next.length ? "#f1efff" : "#e2f8f1"}
+              stroke={n.next.length ? "#9985ec" : "#46ad95"}
+            />
+            {n.lines.map((line, i) => (
+              <text
+                key={i}
+                x={n.x}
+                y={n.y + (i - (n.lines.length - 1) / 2) * 22}
+                textAnchor="middle"
+                dominantBaseline="central"
+                fill="#302952"
+                fontSize="14"
+                fontWeight="550"
+              >
+                {line}
+              </text>
+            ))}
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
 function Snippet({ block }) {
+  const [source, setSource] = useState(false);
   const [status, setStatus] = useState("复制");
   const timer = useRef();
   const code = block.lines.join("\n");
@@ -86,7 +157,12 @@ function Snippet({ block }) {
   return (
     <div className="snippet">
       <div className="snippetHead">
-        <span>{block.language || "代码块"}</span>
+        <span>{block.flow ? "流程图" : block.language || "代码块"}</span>
+        {block.flow && (
+          <button type="button" onClick={() => setSource(!source)}>
+            {source ? "查看流程图" : "查看源码"}
+          </button>
+        )}
         <button
           type="button"
           onClick={copy}
@@ -97,12 +173,16 @@ function Snippet({ block }) {
           {status}
         </button>
       </div>
-      <pre>
-        <span className="lineNumbers" aria-hidden="true">
-          {block.lines.map((_, i) => i + 1).join("\n")}
-        </span>
-        <code>{highlight(code, block.language)}</code>
-      </pre>
+      {block.flow && !source ? (
+        <FlowDiagram flow={block.flow} />
+      ) : (
+        <pre>
+          <span className="lineNumbers" aria-hidden="true">
+            {block.lines.map((_, i) => i + 1).join("\n")}
+          </span>
+          <code>{highlight(code, block.language)}</code>
+        </pre>
+      )}
     </div>
   );
 }
