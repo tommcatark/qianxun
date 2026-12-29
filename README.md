@@ -2,9 +2,9 @@
 
 千寻把技术资料、学习笔记、任务和复习卡片放在同一个个人工作区里。前端使用 React 19 和 Vite，后端使用 Java 17、Spring Boot 3.4、Spring JDBC 和 PostgreSQL。Flyway 负责数据库迁移。
 
-项目英文名为 Qianxun，前端包名为 `qianxun-web`，Spring Boot 应用名为 `qianxun`。为兼容现有安装，仓库、Maven 模块、JAR 文件名、Java 包路径、数据库架构及配置项仍沿用 `zhiyu`。
+项目英文名为 Qianxun，前端包名为 `qianxun-web`，Spring Boot 应用名为 `qianxun`。为兼容现有安装，Maven 模块、JAR 文件名、Java 包路径、数据库架构及配置项仍沿用 `zhiyu`。
 
-![千寻学习概览](docs/overview.png)
+![千寻学习概览（示例数据）](docs/qianxun-overview.png)
 
 ## 可以做什么
 
@@ -28,8 +28,8 @@
 准备 JDK 17、Node.js 22.12 或 24、Maven 3.9 和 PostgreSQL。Windows 的 build.ps1 在找不到 Maven 时会自动下载并校验。
 
 ```sh
-git clone https://github.com/tommcatark/zhiyu.git
-cd zhiyu
+git clone https://github.com/tommcatark/qianxun.git
+cd qianxun
 ```
 
 ### 连接数据库
