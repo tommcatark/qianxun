@@ -31,6 +31,7 @@ const { chromium } = require("playwright"),
       {
         env: {
           ...process.env,
+          SPRING_DATASOURCE_HIKARI_CONNECTIONINITSQL: "SET app.sync_node = 'office'",
           SPRING_DATASOURCE_URL: url + "?sslResponseTimeout=60000",
           SPRING_DATASOURCE_USERNAME: process.env.TEST_DB_USER,
           SPRING_DATASOURCE_PASSWORD: process.env.TEST_DB_PASSWORD,

@@ -66,6 +66,7 @@ async function test() {
       stdio: "inherit",
       env: {
         ...env,
+        SPRING_DATASOURCE_HIKARI_CONNECTIONINITSQL: "SET app.sync_node = 'office'",
         SPRING_DATASOURCE_URL: env.TEST_JDBC_URL,
         SPRING_DATASOURCE_USERNAME: env.TEST_DB_USER,
         SPRING_DATASOURCE_PASSWORD: env.TEST_DB_PASSWORD,

@@ -38,6 +38,7 @@ await once(bridge, "listening");
 const port = 18824;
 const env = {
   ...process.env,
+  SPRING_DATASOURCE_HIKARI_CONNECTIONINITSQL: "SET app.sync_node = 'office'",
   SPRING_DATASOURCE_URL: url.replace(
     ":" + dbPort + "/",
     ":" + bridge.address().port + "/",
