@@ -29,4 +29,4 @@ try {
     if ($LASTEXITCODE) { throw '后端构建失败，请检查上方日志。' }
 } finally { Pop-Location }
 
-Write-Host '构建完成。请双击 start.cmd 启动知屿。'
+Write-Host '构建完成。请双击 start.cmd 启动千寻。'

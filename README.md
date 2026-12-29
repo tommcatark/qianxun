@@ -2,6 +2,8 @@
 
 千寻把技术资料、学习笔记、任务和复习卡片放在同一个个人工作区里。前端使用 React 19 和 Vite，后端使用 Java 17、Spring Boot 3.4、Spring JDBC 和 PostgreSQL。Flyway 负责数据库迁移。
 
+项目英文名为 Qianxun，前端包名为 `qianxun-web`，Spring Boot 应用名为 `qianxun`。为兼容现有安装，仓库、Maven 模块、JAR 文件名、Java 包路径、数据库架构及配置项仍沿用 `zhiyu`。
+
 ![千寻学习概览](docs/overview.png)
 
 ## 可以做什么
@@ -75,7 +77,7 @@ java -jar backend/target/zhiyu.jar
 ### IntelliJ IDEA 开发
 
 1. 用 IDEA 打开 backend/pom.xml，选择作为 Maven 项目加载，项目 SDK 选择 17。
-2. 重新加载 Maven 项目，选择「知屿后端」运行配置，或直接运行 com.zhiyu.ZhiyuApplication。工作目录为 backend。JDBC 连接信息只放本机配置里。
+2. 重新加载 Maven 项目，选择「千寻后端」运行配置，或直接运行 com.zhiyu.ZhiyuApplication。工作目录为 backend。JDBC 连接信息只放本机配置里。
 3. 前端在 frontend 下运行 npm ci、npm run dev，打开 http://127.0.0.1:5174/ 。若端口已被占用，Vite 会报错并停止启动。Vite 将 /api 请求代理至 8820。若已生成 frontend/dist，Maven 打包时会把它放入 JAR 的静态资源目录。
 
 ## 可选模型

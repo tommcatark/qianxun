@@ -7,7 +7,7 @@ if not exist "backend\target\zhiyu.jar" (
   pause
   exit /b 1
 )
-echo 正在启动知屿，请稍候。访问地址为 http://127.0.0.1:8820/
+echo 正在启动千寻，请稍候。访问地址为 http://127.0.0.1:8820/
 java -jar "backend\target\zhiyu.jar" %*
 if errorlevel 1 (
   echo 启动失败，请确认 Java 17 已安装并且端口没有被占用。
