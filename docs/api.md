@@ -44,10 +44,10 @@
 
 资料列表 scope=pending 返回未评价或掌握度低于 100% 的资料，支持搜索和主题筛选。工作区概览 pendingDocuments 为这类资料的总数。该分组不改变复习卡的到期统计。
 
-知识库默认从第 1 页起，每页 12 条，支持 24 和 48 条。首页推荐使用 4 条。页码超出范围时返回最后一页，空结果的页码和总页数均为 1。摘要包含 id、cat、min、mastery、title、desc 和 saved。
+知识库默认从第 1 页起，每页 12 条，支持 24 和 48 条。首页推荐使用 4 条。页码超出范围时返回最后一页，空结果的页码和总页数均为 1。摘要包含 id、cat、min、mastery、title、desc 和 saved。知识库各筛选、收藏和待掌握资料默认按掌握程度升序展示，未评价的旧资料按 0 处理，同掌握程度按 id 倒序。首页推荐优先展示掌握程度低的资料，同掌握程度再按分类分数、收藏和已完成学习任务计算推荐顺序，同分按 id 倒序。
 
 - scope 可选 all、saved、notes、reviews、pending，默认 all。cat 默认 -1 表示全部主题。
-- sort 可选 newest、minutes、recommended，默认按 id 倒序，同分按 id 倒序。
+- sort 可选 newest、minutes、mastery、recommended：newest 按 id 倒序；minutes 按用时升序；mastery 按掌握程度升序（未评价按 0），同掌握程度按 id 倒序；recommended 先按掌握程度升序，再按推荐分数降序。均可再按 id 倒序。默认 newest。
 - q 是最长 200 字的关键词，按字面值在标题、摘要、正文、笔记及主题中查找。
 - 例如 `GET /api/documents?page=2&size=12&scope=notes&cat=1&sort=minutes`。
 

@@ -54,7 +54,7 @@ class WorkspaceService {
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public DocumentPage documents(int page,int size,int cat,String scope,String sort,String query) {
         if (page<1 || cat< -1 || !Set.of(4,12,24,48).contains(size)
-                || !Set.of("newest","minutes","recommended").contains(sort)
+                || !Set.of("newest","minutes","mastery","recommended").contains(sort)
                 || query.length()>200 || query.indexOf(0)>=0)
             throw new IllegalArgumentException("无效的分页或筛选参数");
         return store.page(page,size,cat,scope,sort,query.strip());

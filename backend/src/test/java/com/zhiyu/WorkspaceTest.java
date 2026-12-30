@@ -105,6 +105,51 @@ class WorkspaceTest {
             .andExpect(status().isNotFound());
     }
 
+    @Test void documentsDefaultToLowestMasteryFirst() {
+        var low=service.save(null,new Material("低掌握","正文","",0));
+        var mid=service.save(null,new Material("中等掌握","正文","",0));
+        var high=service.save(null,new Material("高掌握","正文","",0));
+        var legacy=service.save(null,new Material("未评价旧资料","正文","",0));
+        service.mastery(low.id(),0);
+        service.mastery(mid.id(),50);
+        service.mastery(high.id(),100);
+        jdbc.update("update zhiyu.document set mastery=null where id=?",legacy.id());
+        jdbc.update("update zhiyu.document set score=10 where id in (?,?,?,?)",
+                low.id(),mid.id(),high.id(),legacy.id());
+
+        // 未评价按 0 处理，与 0 掌握同分时按 id 倒序。
+        assertEquals(List.of(legacy.id(),low.id(),mid.id(),high.id()),
+                service.documents(1,12,-1,"all","mastery","").items().stream()
+                        .map(DocumentSummary::id).toList());
+        // 推荐阅读先按掌握程度升序，再沿用原推荐分数。
+        assertEquals(List.of(legacy.id(),low.id(),mid.id(),high.id()),
+                service.documents(1,12,-1,"all","recommended","").items().stream()
+                        .map(DocumentSummary::id).toList());
+        service.bookmark(low.id(),true);
+        assertEquals(List.of(low.id(),legacy.id(),mid.id(),high.id()),
+                service.documents(1,12,-1,"all","recommended","").items().stream()
+                        .map(DocumentSummary::id).toList());
+        // 知识库显式 mastery 排序不受收藏影响，同一掌握程度按最新收录。
+        assertEquals(List.of(legacy.id(),low.id(),mid.id(),high.id()),
+                service.documents(1,12,-1,"all","mastery","").items().stream()
+                        .map(DocumentSummary::id).toList());
+        // 未指定排序或显式 newest 仍保持最新收录优先，兼容旧客户端。
+        assertEquals(legacy.id(),service.documents(1,12,-1,"all","newest","").items().get(0).id());
+        // 各筛选范围使用同一掌握程度排序，待掌握资料按 0、0、50 升序。
+        assertEquals(List.of(low.id()),
+                service.documents(1,12,-1,"saved","mastery","").items().stream()
+                        .map(DocumentSummary::id).toList());
+        assertEquals(List.of(legacy.id(),low.id(),mid.id()),
+                service.documents(1,12,-1,"pending","mastery","").items().stream()
+                        .map(DocumentSummary::id).toList());
+        for (String scope:List.of("all","saved","notes","reviews","pending")) {
+            var page=service.documents(1,12,-1,scope,"mastery","");
+            for (int i=1;i<page.items().size();i++)
+                assertTrue(java.util.Objects.requireNonNullElse(page.items().get(i-1).mastery(),0)
+                        <= java.util.Objects.requireNonNullElse(page.items().get(i).mastery(),0));
+        }
+    }
+
     @Test void linkedRatingsAdjustMasteryOnlyOnceWithinBounds() {
         long id=create().id();
         var first=card(id,"初次复习");

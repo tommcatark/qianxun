@@ -353,3 +353,100 @@ test("按计划日期切换、跨年、新建和改期", async (t) => {
   await click("全部日期");
   assert.equal((await names()).length, 4);
 });
+
+test("知识库和推荐阅读优先展示掌握程度低的资料", async (t) => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROME_PATH || undefined,
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(18000);
+  const docs = [
+    { id: 1, title: "已掌握", cat: 0, mastery: 100, min: 5, saved: false, notes: "笔记", desc: "摘要" },
+    { id: 2, title: "刚入门", cat: 0, mastery: 0, min: 5, saved: true, notes: "", desc: "摘要" },
+    { id: 3, title: "未学过", cat: 0, mastery: 0, min: 5, saved: false, notes: "", desc: "摘要" },
+    { id: 4, title: "巩固中", cat: 0, mastery: 75, min: 5, saved: false, notes: "笔记", desc: "摘要" },
+  ];
+  const dist = path.resolve(__dirname, "../dist");
+  await page.route("**/*", (route) => {
+    const request = route.request();
+    const url = new URL(request.url()).pathname;
+    if (url === "/api/chat/sessions") return route.fulfill({ json: [] });
+    if (url === "/api/chat/capabilities") return route.fulfill({ json: { enabled: false } });
+    if (url === "/api/workspace/uploads")
+      return route.fulfill({ json: { today: "2026-12-01", days: [] } });
+    if (url === "/api/workspace/overview")
+      return route.fulfill({
+        json: {
+          profile: { name: "学习者" },
+          topics: [{ id: 0, name: "主题一", color: "#865ef5", icon: "folder" }],
+          tasks: [],
+          history: [],
+          reviews: [],
+          references: [],
+          suggestions: [],
+          stats: [{ cat: 0, count: 4, minutes: 0, saved: 1, notes: 2 }],
+        },
+      });
+    if (url === "/api/review-cards")
+      return route.fulfill({ json: { items: [], total: 0, page: 1, pages: 1 } });
+    if (url === "/api/documents") {
+      const params = new URL(request.url()).searchParams;
+      const scope = params.get("scope");
+      const size = Number(params.get("size"));
+      const sort = params.get("sort");
+      const items = docs.filter(
+        (d) =>
+          (scope !== "saved" || d.saved) &&
+          (scope !== "notes" || d.notes.trim()) &&
+          (scope !== "pending" || d.mastery < 100),
+      );
+      const mastery = (d) => d.mastery ?? 0;
+      if (sort === "mastery" || sort === "recommended")
+        items.sort(
+          (a, b) =>
+            mastery(a) - mastery(b) ||
+            (sort === "recommended"
+              ? (Number(b.saved) - Number(a.saved))
+              : 0) ||
+            b.id - a.id,
+        );
+      if (sort === "newest" || !sort) items.sort((a, b) => b.id - a.id);
+      const pages = Math.max(1, Math.ceil(items.length / size));
+      const current = Math.min(Number(params.get("page") || 1), pages);
+      return route.fulfill({
+        json: {
+          total: items.length,
+          page: current,
+          pages,
+          size,
+          items: items
+            .slice((current - 1) * size, current * size)
+            .map(({ notes, ...item }) => item),
+        },
+      });
+    }
+    if (url === "/" || /^\/assets\/[\w.-]+$/.test(url))
+      return route.fulfill({
+        path: path.join(dist, url === "/" ? "index.html" : url),
+      });
+    return route.abort();
+  });
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).first().click();
+  const titles = async () => {
+    await page.locator(".feed .article").first().waitFor();
+    return page.locator(".feed .article h3").allTextContents();
+  };
+  await page.goto("http://127.0.0.1/");
+  await page.locator(".counts").waitFor();
+  // 首页推荐：先掌握程度升序，同掌握程度收藏资料优先。
+  assert.deepEqual(await titles(), ["刚入门", "未学过", "巩固中", "已掌握"]);
+  await click("知识库");
+  // 知识库：掌握程度升序，同掌握程度按最新收录。
+  assert.deepEqual(await titles(), ["未学过", "刚入门", "巩固中", "已掌握"]);
+  await click("有笔记");
+  assert.deepEqual(await titles(), ["巩固中", "已掌握"]);
+  await click("我的收藏");
+  assert.deepEqual(await titles(), ["刚入门"]);
+});

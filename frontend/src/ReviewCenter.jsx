@@ -317,7 +317,7 @@ function Study({ card: c, after, back }) {
 function PendingDocuments({ query, cat }) {
   const { db } = useApp();
   const result = useDocuments(
-    { scope: "pending", q: query, cat: cat || -1, sort: "newest" },
+    { scope: "pending", q: query, cat: cat || -1, sort: "mastery" },
     db,
   );
   if (!result.data) return <Loading result={result} />;

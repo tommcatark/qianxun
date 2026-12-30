@@ -159,7 +159,9 @@ class WorkspaceRepository {
         int page=Math.min(requested,pages);
         String order=switch (sort) {
             case "minutes" -> "d.minutes asc, d.id desc";
+            case "mastery" -> "coalesce(d.mastery,0) asc, d.id desc";
             case "recommended" -> """
+                    coalesce(d.mastery,0) asc,
                     (d.score + case when d.saved then 6 else 0 end -
                      case when exists (select 1 from zhiyu.task t where t.document_id=d.id
                                         and t.completed_on is not null) then 45 else 0 end) desc, d.id desc

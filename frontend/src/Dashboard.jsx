@@ -76,7 +76,7 @@ export function Feed() {
     {
       cat: filter,
       scope: page === 2 ? "saved" : scope,
-      sort: sort ? "minutes" : page ? "newest" : "recommended",
+      sort: sort ? "minutes" : page ? "mastery" : "recommended",
     },
     db,
     page ? 12 : 4,
